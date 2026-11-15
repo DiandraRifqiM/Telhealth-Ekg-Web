@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="firebase-token" content="<%= firebaseToken %>" />
     <title><%= title %></title>
 
     <link rel="stylesheet" href="/style/userDashboard.css" />
@@ -15,6 +16,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
     />
   </head>
+
   <body class="bg-light">
     <div class="d-flex min-vh-100 overflow-hidden">
       <!-- SIDEBAR DESKTOP -->
@@ -28,16 +30,20 @@
           <i class="bi bi-heart-pulse-fill fs-3 me-2"></i>
           <span class="fs-5 fw-bold">EKG Monitor</span>
         </a>
+
         <hr class="sidebar-divider" />
+
         <ul class="nav nav-pills flex-column mb-auto">
           <li class="nav-item mb-1">
             <a href="#" class="nav-link rounded-3 py-2 px-3 fw-semibold active">
-              <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i> Dashboard
+              <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i>
+              Dashboard
             </a>
           </li>
         </ul>
+
         <hr class="sidebar-divider" />
-        <!-- Tombol Profil di Bawah Sidebar (Mengarah ke /user/profile) -->
+
         <div>
           <a
             href="/user/profile"
@@ -49,6 +55,7 @@
             >
               <i class="bi bi-person-fill"></i>
             </div>
+
             <div class="text-truncate">
               <div class="fw-bold small text-truncate text-white">
                 <%= userData.fullname %>
@@ -61,7 +68,7 @@
         </div>
       </div>
 
-      <!-- SIDEBAR MOBILE (OFFCANVAS) -->
+      <!-- SIDEBAR MOBILE -->
       <div
         class="offcanvas offcanvas-start bg-primary text-white sidebar-mobile"
         tabindex="-1"
@@ -71,14 +78,17 @@
           class="offcanvas-header border-bottom border-light border-opacity-25 px-4 pt-4"
         >
           <h5 class="offcanvas-title fw-bold">
-            <i class="bi bi-heart-pulse-fill me-2"></i> EKG Monitor
+            <i class="bi bi-heart-pulse-fill me-2"></i>
+            EKG Monitor
           </h5>
+
           <button
             type="button"
             class="btn-close btn-close-white"
             data-bs-dismiss="offcanvas"
           ></button>
         </div>
+
         <div class="offcanvas-body d-flex flex-column p-3">
           <ul class="nav nav-pills flex-column mb-auto">
             <li class="nav-item mb-1">
@@ -86,11 +96,14 @@
                 href="#"
                 class="nav-link rounded-3 py-2 px-3 fw-semibold active"
               >
-                <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i> Dashboard
+                <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i>
+                Dashboard
               </a>
             </li>
           </ul>
+
           <hr class="border-light border-opacity-25" />
+
           <div>
             <a
               href="/user/profile"
@@ -102,6 +115,7 @@
               >
                 <i class="bi bi-person-fill"></i>
               </div>
+
               <div class="text-truncate">
                 <div class="fw-bold small text-truncate text-white">
                   <%= userData.fullname %>
@@ -132,15 +146,18 @@
             >
               <i class="bi bi-list fs-5"></i>
             </button>
+
             <h4 class="fw-bold text-dark m-0 fs-5 fs-md-4">Dashboard Pasien</h4>
           </div>
+
           <div>
             <form action="/logout" method="post" class="m-0">
               <button
                 type="submit"
                 class="btn btn-outline-danger btn-sm fw-semibold d-flex align-items-center"
               >
-                <i class="bi bi-box-arrow-right me-2"></i> Logout
+                <i class="bi bi-box-arrow-right me-2"></i>
+                Logout
               </button>
             </form>
           </div>
@@ -148,49 +165,52 @@
 
         <!-- ISI KONTEN -->
         <div class="p-3 p-md-4 flex-grow-1">
-          <!-- KARTU INFORMASI (BPM & DEVICE) -->
+          <!-- KARTU INFORMASI -->
           <div class="row g-3 mb-4">
-            <!-- Card BPM (Dummy Text) -->
+            <!-- CARD BPM -->
             <div class="col-md-6">
               <div
                 class="card border-0 shadow-sm rounded-4 p-3 h-100 border-start border-primary border-4"
               >
                 <div class="d-flex align-items-center justify-content-between">
                   <div>
-                    <span class="text-muted small fw-semibold text-uppercase"
-                      >Detak Jantung</span
-                    >
-                    <h2 id="value" class="fw-bold text-primary mb-0 mt-1">
-                      -- <span class="fs-6 text-muted fw-normal">BPM</span>
+                    <span class="text-muted small fw-semibold text-uppercase">
+                      Detak Jantung
+                    </span>
+
+                    <h2 class="fw-bold text-primary mb-0 mt-1">
+                      <span id="value">--</span>
+                      <span class="fs-6 text-muted fw-normal">BPM</span>
                     </h2>
                   </div>
+
                   <div
                     class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle"
                   >
                     <i class="bi bi-heart-pulse fs-3"></i>
                   </div>
                 </div>
-                <!-- <div class="mt-2 text-muted small">
-                  Menunggu koneksi database...
-                </div> -->
               </div>
             </div>
 
-            <!-- Card Device (Dummy Text + Link Add) -->
+            <!-- CARD DEVICE -->
             <div class="col-md-6">
               <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                   <div>
-                    <span class="text-muted small fw-semibold text-uppercase"
-                      >Perangkat EKG</span
-                    >
+                    <span class="text-muted small fw-semibold text-uppercase">
+                      Perangkat EKG
+                    </span>
+
                     <h5 id="status" class="fw-bold text-dark mb-0 mt-1">
                       Belum Terhubung
                     </h5>
-                    <span id="statusBadge" class="badge bg-danger mt-1"
-                      >Disconnected</span
-                    >
+
+                    <span id="statusBadge" class="badge bg-danger mt-1">
+                      Disconnected
+                    </span>
                   </div>
+
                   <div>
                     <a
                       id="connectBtn"
@@ -198,6 +218,7 @@
                     >
                       Add Device
                     </a>
+
                     <a
                       id="disconnectBtn"
                       class="btn btn-danger btn-sm fw-semibold px-3 py-2 text-decoration-none"
@@ -210,18 +231,22 @@
             </div>
           </div>
 
-          <!-- KARTU GRAFIK (CHART.JS STATIS) -->
+          <!-- KARTU GRAFIK -->
           <div class="card border-0 shadow-sm rounded-4 p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div>
-                <h5 class="fw-bold text-dark mb-1">Grafik Sinyal EKG</h5>
+                <h5 class="fw-bold text-dark mb-1">Grafik Detak Jantung</h5>
+
                 <p class="text-muted small mb-0">
-                  Grafik akan menampilkan data real-time setelah perangkat
-                  terhubung ke database.
+                  Monitoring BPM secara real-time dari Firebase.
                 </p>
               </div>
-              <span class="badge bg-secondary">OFFLINE</span>
+
+              <span id="firebaseStatus" class="badge bg-secondary">
+                CONNECTING
+              </span>
             </div>
+
             <div style="position: relative; height: 320px; width: 100%">
               <canvas id="ecgChart"></canvas>
             </div>
@@ -230,24 +255,83 @@
       </div>
     </div>
 
-    <!-- SCRIPT BOOTSTRAP & CHART.JS (STATIS) -->
+    <!-- BOOTSTRAP -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- CHART.JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- BLE SCRIPT YANG SUDAH ADA -->
     <script src="/js/pasienDashboard.js"></script>
 
-    <script>
+    <!-- FIREBASE REALTIME -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+
+      import {
+        getAuth,
+        signInWithCustomToken,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+      import {
+        getFirestore,
+        collection,
+        query,
+        where,
+        orderBy,
+        limit,
+        onSnapshot,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+      // =====================================
+      // FIREBASE CONFIGURATION
+      // =====================================
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCJqGXZ4MTgm7ZqCKxN48M2jGt3BVniAAc",
+        authDomain: "telehealthdb-5a379.firebaseapp.com",
+        projectId: "telehealthdb-5a379",
+        storageBucket: "telehealthdb-5a379.firebasestorage.app",
+        messagingSenderId: "862766397287",
+        appId: "1:862766397287:web:f70f411a8e9dad02ee21c2",
+        measurementId: "G-Z8NNZVS218",
+      };
+
+      // =====================================
+      // INITIALIZE FIREBASE
+      // =====================================
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // =====================================
+      // ELEMENT HTML
+      // =====================================
+
+      const valueElement = document.getElementById("value");
+      const statusElement = document.getElementById("firebaseStatus");
+
       const ctx = document.getElementById("ecgChart").getContext("2d");
+
+      // =====================================
+      // CHART CONFIGURATION
+      // =====================================
 
       const ecgChart = new Chart(ctx, {
         type: "line",
+
         data: {
-          labels: ["0s", "1s", "2s", "3s", "4s", "5s", "6s", "7s", "8s", "9s"],
+          labels: [],
+
           datasets: [
             {
-              label: "Sinyal EKG (mV)",
-              data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+              label: "Detak Jantung (BPM)",
+              data: [],
+
               borderColor: "#0d6efd",
               backgroundColor: "rgba(13, 110, 253, 0.05)",
+
               borderWidth: 2,
               tension: 0.3,
               fill: true,
@@ -255,26 +339,174 @@
             },
           ],
         },
+
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
+
           scales: {
             y: {
-              beginAtZero: true,
-              suggestedMax: 50,
-              grid: { color: "rgba(0,0,0,0.05)" },
+              beginAtZero: false,
+              suggestedMin: 40,
+              suggestedMax: 180,
+
+              grid: {
+                color: "rgba(0,0,0,0.05)",
+              },
+
+              title: {
+                display: true,
+                text: "BPM",
+              },
             },
+
             x: {
-              grid: { display: false },
+              grid: {
+                display: false,
+              },
             },
           },
+
           plugins: {
-            legend: { display: false },
+            legend: {
+              display: false,
+            },
           },
         },
       });
-    </script>
 
-    <!-- Public Script -->
+      // =====================================
+      // FIREBASE CUSTOM TOKEN
+      // =====================================
+
+      const firebaseToken = document.querySelector(
+        'meta[name="firebase-token"]'
+      ).content;
+
+      // =====================================
+      // FIREBASE AUTHENTICATION
+      // =====================================
+
+      try {
+        const credential = await signInWithCustomToken(auth, firebaseToken);
+
+        const patientId = credential.user.uid;
+
+        // console.log("Firebase authenticated:", patientId);
+
+        // =====================================
+        // FIRESTORE QUERY
+        // =====================================
+
+        const q = query(
+          collection(db, "EspData"),
+
+          where("patientId", "==", patientId),
+
+          orderBy("recordedAt", "desc"),
+
+          limit(60)
+        );
+
+        // =====================================
+        // REALTIME LISTENER
+        // =====================================
+
+        const unsubscribe = onSnapshot(
+          q,
+
+          (snapshot) => {
+            console.log("Firestore snapshot received:", snapshot.size);
+
+            if (snapshot.empty) {
+              console.log("Belum ada data ECG");
+
+              valueElement.textContent = "--";
+
+              statusElement.textContent = "NO DATA";
+              statusElement.className = "badge bg-warning text-dark";
+
+              return;
+            }
+
+            // =====================================
+            // AMBIL DATA TERBARU
+            // =====================================
+
+            const latestDoc = snapshot.docs[0];
+            const latestData = latestDoc.data();
+
+            valueElement.textContent = latestData.value;
+
+            // =====================================
+            // UPDATE STATUS
+            // =====================================
+
+            statusElement.textContent = "LIVE";
+            statusElement.className = "badge bg-success";
+
+            // =====================================
+            // SUSUN DATA CHART
+            // =====================================
+
+            const sortedDocs = [...snapshot.docs].reverse();
+
+            const labels = [];
+            const values = [];
+
+            sortedDocs.forEach((doc) => {
+              const data = doc.data();
+
+              const recordedAt = data.recordedAt.toDate();
+
+              labels.push(
+                recordedAt.toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })
+              );
+
+              values.push(data.value);
+            });
+
+            // =====================================
+            // UPDATE CHART
+            // =====================================
+
+            ecgChart.data.labels = labels;
+
+            ecgChart.data.datasets[0].data = values;
+
+            ecgChart.update("none");
+
+            console.log("Latest BPM:", latestData.value);
+
+            console.log("Chart updated:", values.length, "records");
+          },
+
+          // =====================================
+          // FIRESTORE ERROR
+          // =====================================
+
+          (error) => {
+            console.error("Firestore Listener Error:", error);
+
+            statusElement.textContent = "ERROR";
+            statusElement.className = "badge bg-danger";
+          }
+        );
+      } catch (error) {
+        // =====================================
+        // AUTHENTICATION ERROR
+        // =====================================
+
+        console.error("Firebase Authentication Error:", error);
+
+        statusElement.textContent = "AUTH ERROR";
+        statusElement.className = "badge bg-danger";
+      }
+    </script>
   </body>
 </html>

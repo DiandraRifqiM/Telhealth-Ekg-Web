@@ -64,6 +64,8 @@ app.use(
 );
 app.use(flash());
 
+// SESSION AUTH
+
 const isAuth = (req, res, next) => {
   if (req.session.isAuth && req.session.userId && req.session.role) {
     return next();
@@ -81,6 +83,9 @@ const authRole = (...roles) => {
     next();
   };
 };
+
+// Firebase Token
+const { attachFirebaseToken } = require("./middleware/firebaseAuth");
 
 // Routing
 
@@ -588,16 +593,22 @@ app.get(
 );
 
 // PASIEN ENVIRONMENT
-app.get("/pasienDashboard", isAuth, authRole("pasien"), async (req, res) => {
-  const userId = req.session.userId;
-  const userData = await getUserData(userId);
+app.get(
+  "/pasienDashboard",
+  isAuth,
+  authRole("pasien"),
+  attachFirebaseToken,
+  async (req, res) => {
+    const userId = req.session.userId;
+    const userData = await getUserData(userId);
 
-  res.render("pasien/userDashboard", {
-    title: "Dashboard Pasien",
-    userData,
-    patienId: userId,
-  });
-});
+    res.render("pasien/userDashboard", {
+      title: "Dashboard Pasien",
+      userData,
+      patienId: userId,
+    });
+  }
+);
 
 app.get("/user/profile", isAuth, authRole("pasien"), async (req, res) => {
   const userId = req.session.userId;

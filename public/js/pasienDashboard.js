@@ -61,9 +61,9 @@ connectBtn.addEventListener("click", async () => {
       async (event) => {
         const rawValue = new TextDecoder().decode(event.target.value).trim();
 
-        console.log("Received:", rawValue);
+        // console.log("Received:", rawValue);
 
-        document.getElementById("value").textContent = `BPM: ${rawValue}`;
+        // document.getElementById("value").textContent = `BPM: ${rawValue}`;
 
         if (rawValue === "--") return;
 
