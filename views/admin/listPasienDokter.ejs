@@ -232,19 +232,47 @@
                     <th class="py-3 text-center">Aksi</th>
                   </tr>
                 </thead>
+                <% if (getPatient.length === 0) { %>
+                <tr>
+                  <td colspan="5" class="text-center">
+                    Tidak ada pasien terdaftar.
+                  </td>
+                </tr>
+                <% } else { %> <% getPatient.forEach((patient, num) => { %>
                 <tbody>
                   <tr>
-                    <td>1</td>
-                    <td class="fw-semibold">Kemal123</td>
-                    <td>Kemal Palevi</td>
-                    <td>AB</td>
+                    <td><%= num+=1 %></td>
+                    <td class="fw-semibold"><%= patient.username%></td>
+                    <td><%= patient.fullname%></td>
+                    <td><%= patient.bloodType%></td>
                     <td class="text-center">
-                      <button class="btn btn-sm btn-danger px-3 fw-semibold">
-                        Hapus dari Dokter
-                      </button>
+                      <form
+                        action="/patient?_method=DELETE&redirect=/adminDashboard/dokter/list-pasien/<%= dokterId %>"
+                        method="post"
+                        class="d-inline"
+                        onsubmit="return confirm('Yakin ingin menghapus pasien dari dokter ?')"
+                      >
+                        <input
+                          type="hidden"
+                          name="dokter_id"
+                          value="<%= dokterId %>"
+                        />
+                        <input
+                          type="hidden"
+                          name="patient_id"
+                          value="<%= patient.userId %>"
+                        />
+                        <button
+                          class="btn btn-sm btn-danger px-3 fw-semibold"
+                          type="submit"
+                        >
+                          Hapus dari Dokter
+                        </button>
+                      </form>
                     </td>
                   </tr>
                 </tbody>
+                <% }) %> <% } %>
               </table>
             </div>
           </div>

@@ -16,6 +16,7 @@ const {
   validateUser,
   getUserData,
   getPasienList,
+  getPasienList2,
   getDokterList,
   getAdminList,
   searchPasien,
@@ -27,10 +28,14 @@ const {
 } = require("./services/userService");
 
 // patient
-const { addPatient, getPatienId } = require("./services/patientList");
+const {
+  addPatient,
+  getPatienId,
+  delPatient,
+} = require("./services/patientList");
 
 //Esp Data
-const { addEspRecord, readEspRecord } = require("./services/espService");
+const { addEspRecord } = require("./services/espService");
 
 // Db
 const { db } = require("./utils/db");
@@ -318,7 +323,7 @@ app.get(
       const userData = await getUserData(userId);
       const targetDokterId = req.params.id;
       const targetDokter = await getUserData(targetDokterId);
-      const { getPasienData } = await getPasienList();
+      const { getPasienData } = await getPasienList2();
 
       res.render("admin/addPasienDokter", {
         title: "Tambah Pasien ke Dokter",
@@ -334,19 +339,29 @@ app.get(
   }
 );
 
-// Halaman List Pasien Dokter (Pure Front-End Route)
+// Halaman List Pasien Dokter
 app.get(
   "/adminDashboard/dokter/list-pasien/:id",
   isAuth,
   authRole("admin"),
   async (req, res) => {
-    const userId = req.session.userId;
-    const userData = await getUserData(userId);
-    res.render("admin/listPasienDokter", {
-      title: "Daftar Pasien Dokter",
-      userData,
-      activeTab: "dokter",
-    });
+    try {
+      const userId = req.session.userId;
+      const dokterId = req.params.id;
+      const userData = await getUserData(userId);
+      const patientId = await getPatienId(dokterId);
+      const getPatient = await getPasienListbyId(patientId);
+      res.render("admin/listPasienDokter", {
+        title: "Daftar Pasien Dokter",
+        userData,
+        getPatient,
+        dokterId,
+        activeTab: "dokter",
+      });
+    } catch (error) {
+      console.log("Gagal memuat halaman list pasien pada dokter:", error);
+      return res.redirect("/adminDashboard/dokter");
+    }
   }
 );
 
@@ -520,6 +535,19 @@ app.delete("/user", isAuth, authRole("admin"), async (req, res) => {
   }
 });
 
+// // Delete Patient-Dokter
+app.delete("/patient", isAuth, authRole("admin"), async (req, res) => {
+  try {
+    const dokterId = req.body.dokter_id;
+    const patientId = req.body.patient_id;
+    const redirUrl = req.query.redirect || "/";
+    await delPatient(dokterId, patientId);
+    return res.redirect(redirUrl);
+  } catch (error) {
+    console.log("Gagal menghapus pasien!!");
+  }
+});
+
 // DOKTER ENVIRONMENT
 app.get("/dokterDashboard", isAuth, authRole("dokter"), async (req, res) => {
   const userId = req.session.userId;
@@ -555,6 +583,7 @@ app.get(
     const userData = await getUserData(userId);
     const patientId = req.params.id;
     const patientData = await getUserData(patientId);
+
     res.render("dokter/detailPasien", {
       title: "Detail Informasi Pasien",
       userData,

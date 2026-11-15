@@ -34,4 +34,30 @@ const getPatienId = async (dokterId) => {
   }
 };
 
-module.exports = { addPatient, getPatienId };
+const delPatient = async (dokterId, patientId) => {
+  try {
+    const snapshot = await db
+      .collection("patientList")
+      .where("dokterId", "==", dokterId)
+      .where("patientId", "==", patientId)
+      .get();
+
+    if (snapshot.empty) {
+      console.log("Pasien tidak ada di list dokter ini");
+    }
+
+    const batch = db.batch();
+
+    snapshot.docs.map((doc) => {
+      batch.delete(doc.ref);
+    });
+
+    await batch.commit();
+    console.log("Pasien berhasil dihapus.");
+    return true;
+  } catch (error) {
+    console.log("Fetch error!", error);
+  }
+};
+
+module.exports = { addPatient, getPatienId, delPatient };

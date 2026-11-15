@@ -104,6 +104,32 @@ const getPasienList = async () => {
   }
 };
 
+// Get Pasien list
+const getPasienList2 = async () => {
+  try {
+    const pasienSnapshot = await db.collection("patientList").get();
+
+    const pasienIds = pasienSnapshot.docs.map((doc) => doc.data().patientId);
+
+    const userSnapshot = await db
+      .collection("users")
+      .where("role", "==", "pasien")
+      .get();
+    const getPasienData = userSnapshot.docs
+      .map((doc) => ({
+        userId: doc.id,
+        fullname: doc.data().fullname,
+        username: doc.data().username,
+        role: capitalize(doc.data().role),
+      }))
+      .filter((user) => !pasienIds.includes(user.userId));
+
+    return { getPasienData };
+  } catch (error) {
+    console.log("Fetch error!!", error);
+  }
+};
+
 // Search Pasien
 const searchPasien = async (keyword) => {
   try {
@@ -121,7 +147,7 @@ const searchPasien = async (keyword) => {
       .filter(
         (doc) =>
           doc.fullname?.toLowerCase().includes(keyword.toLowerCase()) ||
-          doc.username?.toLowerCase().includes(keyword.toLowerCase()),
+          doc.username?.toLowerCase().includes(keyword.toLowerCase())
       );
 
     return { getPasienData };
@@ -174,7 +200,7 @@ const searchDokter = async (keyword) => {
       .filter(
         (doc) =>
           doc.fullname?.toLowerCase().includes(keyword.toLowerCase()) ||
-          doc.username?.toLowerCase().includes(keyword.toLowerCase()),
+          doc.username?.toLowerCase().includes(keyword.toLowerCase())
       );
 
     return { getDokterData };
@@ -227,7 +253,7 @@ const searchAdmin = async (keyword) => {
       .filter(
         (doc) =>
           doc.fullname?.toLowerCase().includes(keyword.toLowerCase()) ||
-          doc.username?.toLowerCase().includes(keyword.toLowerCase()),
+          doc.username?.toLowerCase().includes(keyword.toLowerCase())
       );
 
     return { getAdminData };
@@ -275,7 +301,7 @@ const updateUser = async (id, userData) => {
 const getPasienListbyId = async (ids = []) => {
   try {
     const snapshot = await Promise.all(
-      ids.map((id) => db.collection("users").doc(id).get()),
+      ids.map((id) => db.collection("users").doc(id).get())
     );
 
     const getPasien = snapshot
@@ -306,6 +332,7 @@ module.exports = {
   validateUser,
   getUserData,
   getPasienList,
+  getPasienList2,
   getDokterList,
   getAdminList,
   searchPasien,
