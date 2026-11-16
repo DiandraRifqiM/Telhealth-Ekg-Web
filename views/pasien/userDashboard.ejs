@@ -261,7 +261,7 @@
     <!-- CHART.JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- BLE SCRIPT YANG SUDAH ADA -->
+    <!-- BLE SCRIPT -->
     <script src="/js/pasienDashboard.js"></script>
 
     <!-- FIREBASE REALTIME -->
@@ -283,9 +283,7 @@
         onSnapshot,
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-      // =====================================
-      // FIREBASE CONFIGURATION
-      // =====================================
+      // Firebase Configuration
 
       const firebaseConfig = {
         apiKey: "AIzaSyCJqGXZ4MTgm7ZqCKxN48M2jGt3BVniAAc",
@@ -297,26 +295,20 @@
         measurementId: "G-Z8NNZVS218",
       };
 
-      // =====================================
-      // INITIALIZE FIREBASE
-      // =====================================
+      // Initialize Firebase
 
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
 
-      // =====================================
-      // ELEMENT HTML
-      // =====================================
+      // HTML Elements
 
       const valueElement = document.getElementById("value");
       const statusElement = document.getElementById("firebaseStatus");
 
       const ctx = document.getElementById("ecgChart").getContext("2d");
 
-      // =====================================
-      // CHART CONFIGURATION
-      // =====================================
+      // Chart.js Configuration
 
       const ecgChart = new Chart(ctx, {
         type: "line",
@@ -376,17 +368,13 @@
         },
       });
 
-      // =====================================
-      // FIREBASE CUSTOM TOKEN
-      // =====================================
+      // Firebase Custom Token
 
       const firebaseToken = document.querySelector(
         'meta[name="firebase-token"]'
       ).content;
 
-      // =====================================
-      // FIREBASE AUTHENTICATION
-      // =====================================
+      // Firebase Authentication
 
       try {
         const credential = await signInWithCustomToken(auth, firebaseToken);
@@ -395,9 +383,7 @@
 
         // console.log("Firebase authenticated:", patientId);
 
-        // =====================================
-        // FIRESTORE QUERY
-        // =====================================
+        // Firestore Query
 
         const q = query(
           collection(db, "EspData"),
@@ -409,9 +395,7 @@
           limit(60)
         );
 
-        // =====================================
-        // REALTIME LISTENER
-        // =====================================
+        // Realtime Listener
 
         const unsubscribe = onSnapshot(
           q,
@@ -430,25 +414,19 @@
               return;
             }
 
-            // =====================================
-            // AMBIL DATA TERBARU
-            // =====================================
+            // Get Latest Data
 
             const latestDoc = snapshot.docs[0];
             const latestData = latestDoc.data();
 
             valueElement.textContent = latestData.value;
 
-            // =====================================
-            // UPDATE STATUS
-            // =====================================
+            // Update Status
 
-            statusElement.textContent = "LIVE";
+            statusElement.textContent = "TERBARU";
             statusElement.className = "badge bg-success";
 
-            // =====================================
-            // SUSUN DATA CHART
-            // =====================================
+            // Prepare Chart Data
 
             const sortedDocs = [...snapshot.docs].reverse();
 
@@ -471,9 +449,7 @@
               values.push(data.value);
             });
 
-            // =====================================
-            // UPDATE CHART
-            // =====================================
+            // Update Chart
 
             ecgChart.data.labels = labels;
 
@@ -486,9 +462,7 @@
             console.log("Chart updated:", values.length, "records");
           },
 
-          // =====================================
-          // FIRESTORE ERROR
-          // =====================================
+          // Firestore Error
 
           (error) => {
             console.error("Firestore Listener Error:", error);
@@ -498,9 +472,7 @@
           }
         );
       } catch (error) {
-        // =====================================
-        // AUTHENTICATION ERROR
-        // =====================================
+        // Authentication Error
 
         console.error("Firebase Authentication Error:", error);
 

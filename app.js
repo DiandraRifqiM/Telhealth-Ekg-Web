@@ -552,13 +552,20 @@ app.delete("/patient", isAuth, authRole("admin"), async (req, res) => {
 app.get("/dokterDashboard", isAuth, authRole("dokter"), async (req, res) => {
   const userId = req.session.userId;
   const userData = await getUserData(userId);
-  res.render("dokter/dokterDashboard", { title: "Dashboard Dokter", userData });
+  const patientId = await getPatienId(userId);
+  const getPatient = await getPasienListbyId(patientId);
+  res.render("dokter/dokterDashboard", {
+    title: "Dashboard Dokter",
+    userData,
+    getPatient,
+  });
 });
 
 // List Daftar Pasien
 app.get(
   "/dokterDashboard/pasien",
   isAuth,
+  attachFirebaseToken,
   authRole("dokter"),
   async (req, res) => {
     const userId = req.session.userId;
@@ -597,6 +604,7 @@ app.get(
   "/dokterDashboard/pasien/pantau/:id",
   isAuth,
   authRole("dokter"),
+  attachFirebaseToken,
   async (req, res) => {
     const userId = req.session.userId;
     const userData = await getUserData(userId);
@@ -605,6 +613,7 @@ app.get(
     res.render("dokter/pantauPasien", {
       title: "Pantau EKG Pasien",
       userData,
+      patientId: patientId,
       patientData,
     });
   }

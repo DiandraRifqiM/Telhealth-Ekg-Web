@@ -13,7 +13,8 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
     />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <meta name="firebase-token" content="<%= firebaseToken %>" />
   </head>
   <body class="bg-light">
     <div class="main-container">
@@ -113,10 +114,10 @@
                     <span class="text-muted small fw-bold d-block mb-1"
                       >DETAK JANTUNG</span
                     >
-                    <div class="fs-3 fw-bold text-dark">
-                      <i class="bi bi-dash"></i>
-                      <span class="fs-6 text-muted">BPM</span>
-                    </div>
+                    <h2 class="fw-bold text-primary mb-0 mt-1">
+                      <span id="value">--</span>
+                      <span class="fs-6 text-muted fw-normal">BPM</span>
+                    </h2>
                   </div>
                   <div
                     class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 d-flex align-items-center justify-content-center"
@@ -157,7 +158,9 @@
                 class="d-flex justify-content-between align-items-center mb-3"
               >
                 <h5 class="fw-bold text-dark m-0">Grafik Sinyal EKG</h5>
-                <span class="badge bg-secondary text-white px-3 py-2"
+                <span
+                  id="firebaseStatus"
+                  class="badge bg-secondary text-white px-3 py-2"
                   >OFFLINE</span
                 >
               </div>
@@ -173,48 +176,239 @@
         </div>
       </div>
     </div>
+    <meta name="patient-id" content="<%= patientId %>" />
 
-    <script>
-      window.addEventListener("DOMContentLoaded", () => {
-        const ctx = document.getElementById("ekgChart").getContext("2d");
-        new Chart(ctx, {
-          type: "line",
-          data: {
-            labels: [
-              "0s",
-              "1s",
-              "2s",
-              "3s",
-              "4s",
-              "5s",
-              "6s",
-              "7s",
-              "8s",
-              "9s",
-            ],
-            datasets: [
-              {
-                label: "Sinyal EKG",
-                data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                borderColor: "#0d6efd",
-                backgroundColor: "rgba(13, 110, 253, 0.1)",
-                borderWidth: 2,
-                tension: 0.4,
-                fill: true,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { min: 0, max: 50, ticks: { stepSize: 5 } },
-            },
-            plugins: { legend: { display: false } },
-          },
-        });
-      });
-    </script>
+    <!-- Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase Realtime -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+
+      import {
+        getAuth,
+        signInWithCustomToken,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+      import {
+        getFirestore,
+        collection,
+        query,
+        where,
+        orderBy,
+        limit,
+        onSnapshot,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+      // Firebase Configuration
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCJqGXZ4MTgm7ZqCKxN48M2jGt3BVniAAc",
+        authDomain: "telehealthdb-5a379.firebaseapp.com",
+        projectId: "telehealthdb-5a379",
+        storageBucket: "telehealthdb-5a379.firebasestorage.app",
+        messagingSenderId: "862766397287",
+        appId: "1:862766397287:web:f70f411a8e9dad02ee21c2",
+        measurementId: "G-Z8NNZVS218",
+      };
+
+      // Initialize Firebase
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // HTML Elements
+
+      const valueElement = document.getElementById("value");
+      const statusElement = document.getElementById("firebaseStatus");
+
+      const ctx = document.getElementById("ekgChart").getContext("2d");
+
+      // Chart.js Configuration
+
+      const ecgChart = new Chart(ctx, {
+        type: "line",
+
+        data: {
+          labels: [],
+
+          datasets: [
+            {
+              label: "Detak Jantung (BPM)",
+              data: [],
+
+              borderColor: "#0d6efd",
+              backgroundColor: "rgba(13, 110, 253, 0.05)",
+
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true,
+              pointRadius: 2,
+            },
+          ],
+        },
+
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+
+          scales: {
+            y: {
+              beginAtZero: false,
+              suggestedMin: 40,
+              suggestedMax: 180,
+
+              grid: {
+                color: "rgba(0,0,0,0.05)",
+              },
+
+              title: {
+                display: true,
+                text: "BPM",
+              },
+            },
+
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+          },
+
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+        },
+      });
+
+      // Firebase Custom Token
+
+      const firebaseToken = document.querySelector(
+        'meta[name="firebase-token"]'
+      )?.content;
+
+      // Patient ID
+
+      const patientId = document.querySelector(
+        'meta[name="patient-id"]'
+      ).content;
+
+      // Firebase Authentication
+
+      try {
+        const credential = await signInWithCustomToken(auth, firebaseToken);
+
+        if (!firebaseToken || !patientId) {
+          throw new Error("Firebase token atau Patient ID tidak ditemukan");
+        }
+
+        await signInWithCustomToken(auth, firebaseToken);
+
+        // Firestore Query
+
+        const q = query(
+          collection(db, "EspData"),
+
+          where("patientId", "==", patientId),
+
+          orderBy("recordedAt", "desc"),
+
+          limit(60)
+        );
+
+        // Realtime Listener
+
+        const unsubscribe = onSnapshot(
+          q,
+
+          (snapshot) => {
+            console.log("Firestore snapshot received:", snapshot.size);
+
+            if (snapshot.empty) {
+              console.log("Belum ada data ECG");
+
+              valueElement.textContent = "--";
+
+              ecgChart.data.labels = [];
+              ecgChart.data.datasets[0].data = [];
+              ecgChart.update("none");
+
+              statusElement.textContent = "NO DATA";
+              statusElement.className = "badge bg-warning text-dark";
+
+              return;
+            }
+
+            // Get Latest Data
+
+            const latestDoc = snapshot.docs[0];
+            const latestData = latestDoc.data();
+
+            valueElement.textContent = latestData.value;
+
+            // Update Status
+
+            statusElement.textContent = "TERBARU";
+            statusElement.className = "badge bg-success";
+
+            // Prepare Chart Data
+
+            const sortedDocs = [...snapshot.docs].reverse();
+
+            const labels = [];
+            const values = [];
+
+            sortedDocs.forEach((doc) => {
+              const data = doc.data();
+
+              const recordedAt = data.recordedAt.toDate();
+
+              labels.push(
+                recordedAt.toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })
+              );
+
+              values.push(data.value);
+            });
+
+            // Update Chart
+
+            ecgChart.data.labels = labels;
+            ecgChart.data.datasets[0].data = values;
+
+            ecgChart.update("none");
+
+            console.log("Latest BPM:", latestData.value);
+            console.log("Chart updated:", values.length, "records");
+          },
+
+          (error) => {
+            // Firestore Error
+
+            console.error("Firestore Listener Error:", error);
+
+            statusElement.textContent = "ERROR";
+            statusElement.className = "badge bg-danger";
+          }
+        );
+      } catch (error) {
+        // Authentication Error
+
+        console.error("Firebase Authentication Error:", error);
+
+        statusElement.textContent = "AUTH ERROR";
+        statusElement.className = "badge bg-danger";
+      }
+    </script>
   </body>
 </html>

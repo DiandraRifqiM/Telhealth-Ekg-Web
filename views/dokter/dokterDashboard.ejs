@@ -200,29 +200,33 @@
                       <th class="py-3">No.</th>
                       <th class="py-3">Username</th>
                       <th class="py-3">Nama Lengkap</th>
-                      <th class="py-3">Status Perangkat</th>
                       <th class="py-3 text-center">Aksi Pantau</th>
                     </tr>
                   </thead>
+                  <% if (getPatient.length === 0) { %>
+                  <tr>
+                    <td colspan="5" class="text-center">
+                      Tidak ada pasien terdaftar.
+                    </td>
+                  </tr>
+                  <% } else { %> <% getPatient.slice(0, 5).forEach((patient,
+                  num) => { %>
                   <tbody>
                     <tr>
-                      <td>1</td>
-                      <td>Kemal123</td>
-                      <td>Kemal Palevi</td>
-                      <td>
-                        <span class="badge bg-secondary text-white px-2 py-1"
-                          >Offline</span
-                        >
-                      </td>
+                      <td><%= num+=1 %></td>
+                      <td><%= patient.username %></td>
+                      <td><%= patient.fullname %></td>
                       <td class="text-center">
                         <a
                           href="/dokterDashboard/pasien"
                           class="btn btn-primary btn-sm px-3 fw-semibold text-decoration-none"
-                          >Buka Pantau</a
                         >
+                          Buka Pantau
+                        </a>
                       </td>
                     </tr>
                   </tbody>
+                  <% }) %> <% } %>
                 </table>
               </div>
             </div>
