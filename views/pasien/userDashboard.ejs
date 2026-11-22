@@ -24,7 +24,7 @@
         class="sidebar d-none d-md-flex flex-column p-3 bg-primary text-white"
       >
         <a
-          href="#"
+          href="/pasienDashboard"
           class="d-flex align-items-center mb-3 text-decoration-none text-white px-2"
         >
           <i class="bi bi-heart-pulse-fill fs-3 me-2"></i>
@@ -35,9 +35,21 @@
 
         <ul class="nav nav-pills flex-column mb-auto">
           <li class="nav-item mb-1">
-            <a href="#" class="nav-link rounded-3 py-2 px-3 fw-semibold active">
+            <a
+              href="/pasienDashboard"
+              class="nav-link rounded-3 py-2 px-3 fw-semibold active"
+            >
               <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i>
               Dashboard
+            </a>
+          </li>
+          <li class="nav-item mb-1">
+            <a
+              href="/pasienDashboard/riwayat"
+              class="nav-link rounded-3 py-2 px-3 fw-semibold"
+            >
+              <i class="bi bi-clock-history me-3 fs-5"></i>
+              Riwayat
             </a>
           </li>
         </ul>
@@ -93,11 +105,20 @@
           <ul class="nav nav-pills flex-column mb-auto">
             <li class="nav-item mb-1">
               <a
-                href="#"
+                href="/pasienDashboard"
                 class="nav-link rounded-3 py-2 px-3 fw-semibold active"
               >
                 <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i>
                 Dashboard
+              </a>
+            </li>
+            <li class="nav-item mb-1">
+              <a
+                href="/pasienDashboard/riwayat"
+                class="nav-link rounded-3 py-2 px-3 fw-semibold"
+              >
+                <i class="bi bi-clock-history me-3 fs-5"></i>
+                Riwayat
               </a>
             </li>
           </ul>
@@ -371,7 +392,7 @@
       // Firebase Custom Token
 
       const firebaseToken = document.querySelector(
-        'meta[name="firebase-token"]'
+        'meta[name="firebase-token"]',
       ).content;
 
       // Firebase Authentication
@@ -380,8 +401,6 @@
         const credential = await signInWithCustomToken(auth, firebaseToken);
 
         const patientId = credential.user.uid;
-
-        // console.log("Firebase authenticated:", patientId);
 
         // Firestore Query
 
@@ -392,7 +411,7 @@
 
           orderBy("recordedAt", "desc"),
 
-          limit(60)
+          limit(60),
         );
 
         // Realtime Listener
@@ -443,7 +462,7 @@
                   hour: "2-digit",
                   minute: "2-digit",
                   second: "2-digit",
-                })
+                }),
               );
 
               values.push(data.value);
@@ -469,7 +488,7 @@
 
             statusElement.textContent = "ERROR";
             statusElement.className = "badge bg-danger";
-          }
+          },
         );
       } catch (error) {
         // Authentication Error

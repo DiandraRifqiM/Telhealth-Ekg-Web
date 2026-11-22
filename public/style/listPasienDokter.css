@@ -1,4 +1,22 @@
-/* Styling tambahan untuk halaman list pasien dokter */
+/* Konsistensi lebar dan posisi sidebar */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  min-height: 100vh;
+}
+
+.sidebar .nav-link {
+  white-space: nowrap;
+}
+
+.sidebar-divider {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.25;
+}
+
+/* Styling profil bawah sidebar */
 .sidebar-profile-link {
   display: flex;
   align-items: center;
@@ -8,6 +26,7 @@
   background-color: rgba(0, 0, 0, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
+
 .profile-avatar {
   width: 40px;
   height: 40px;
@@ -15,4 +34,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Samakan tampilan menu aktif di sidebar hijau agar tidak biru */
+.sidebar .nav-pills .nav-link.active,
+.sidebar-mobile .nav-pills .nav-link.active {
+  background-color: #ffffff;
+  color: #198754;
+  font-weight: 600;
+}
+
+.sidebar .nav-pills .nav-link:not(.active):hover,
+.sidebar-mobile .nav-pills .nav-link:not(.active):hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }

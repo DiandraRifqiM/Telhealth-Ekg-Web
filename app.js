@@ -65,7 +65,7 @@ app.use(
     secret: "secret",
     resave: false,
     saveUninitialized: false,
-  })
+  }),
 );
 app.use(flash());
 
@@ -205,7 +205,7 @@ app.get(
       userData,
       activeTab: "profile",
     });
-  }
+  },
 );
 
 // Halaman Detail Pengguna (Admin)
@@ -230,7 +230,7 @@ app.get(
       console.log("Gagal memuat detail user:", error.message);
       return res.redirect("/adminDashboard");
     }
-  }
+  },
 );
 
 // Update User Data
@@ -336,7 +336,7 @@ app.get(
       console.log("Gagal memuat halaman add pasien dokter:", error.message);
       return res.redirect("/adminDashboard/dokter");
     }
-  }
+  },
 );
 
 // Halaman List Pasien Dokter
@@ -362,7 +362,7 @@ app.get(
       console.log("Gagal memuat halaman list pasien pada dokter:", error);
       return res.redirect("/adminDashboard/dokter");
     }
-  }
+  },
 );
 
 // Proses tambah pasien ke dokter
@@ -382,7 +382,7 @@ app.post(
     } catch (error) {
       console.log("Gagal menambah pasien", error);
     }
-  }
+  },
 );
 
 // ==========================================
@@ -405,7 +405,7 @@ app.get(
       getPasienData,
       activeTab: "pasien",
     });
-  }
+  },
 );
 
 // Daftar Dokter
@@ -426,7 +426,7 @@ app.get(
       getDokterData,
       activeTab: "dokter",
     });
-  }
+  },
 );
 
 // Daftar Admin
@@ -447,7 +447,7 @@ app.get(
       getAdminData,
       activeTab: "admin",
     });
-  }
+  },
 );
 
 // Add User
@@ -463,7 +463,7 @@ app.get(
       userData,
       activeTab: "addUser",
     });
-  }
+  },
 );
 
 // proccess addUser
@@ -577,7 +577,7 @@ app.get(
       userData,
       getPatient,
     });
-  }
+  },
 );
 
 // Dokter-DetailPasien
@@ -596,7 +596,7 @@ app.get(
       userData,
       patientData,
     });
-  }
+  },
 );
 
 // Monitorin Pasien
@@ -616,7 +616,19 @@ app.get(
       patientId: patientId,
       patientData,
     });
-  }
+  },
+);
+
+// Riwayat Pasien Dokter
+app.get(
+  "/dokterDashboard/pasien/riwayat/:id",
+  isAuth,
+  authRole("dokter"),
+  (req, res) => {
+    res.render("dokter/riwayatPasienDokter", {
+      title: "Riwayat Pasien",
+    });
+  },
 );
 
 app.get(
@@ -627,7 +639,7 @@ app.get(
     const userId = req.session.userId;
     const userData = await getUserData(userId);
     res.render("dokter/dokterProfile", { title: "Profil Dokter", userData });
-  }
+  },
 );
 
 // PASIEN ENVIRONMENT
@@ -645,8 +657,15 @@ app.get(
       userData,
       patienId: userId,
     });
-  }
+  },
 );
+
+// Riwayat Pasien
+app.get("/pasienDashboard/riwayat", isAuth, authRole("pasien"), (req, res) => {
+  res.render("pasien/riwayatPasien", {
+    title: "Riwayat Pasien",
+  });
+});
 
 app.get("/user/profile", isAuth, authRole("pasien"), async (req, res) => {
   const userId = req.session.userId;
@@ -681,7 +700,7 @@ app.post(
         message: error.message,
       });
     }
-  }
+  },
 );
 
 // Port listened
