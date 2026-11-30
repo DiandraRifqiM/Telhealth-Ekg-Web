@@ -18,11 +18,9 @@
   </head>
 
   <body class="bg-light">
-    <div class="d-flex min-vh-100 overflow-hidden">
+    <div class="main-container">
       <!-- SIDEBAR DESKTOP -->
-      <div
-        class="sidebar d-none d-md-flex flex-column p-3 bg-primary text-white"
-      >
+      <div class="sidebar d-none d-md-flex flex-column p-3 text-white">
         <a
           href="/pasienDashboard"
           class="d-flex align-items-center mb-3 text-decoration-none text-white px-2"
@@ -56,23 +54,22 @@
 
         <hr class="sidebar-divider" />
 
-        <div>
+        <div class="pb-2">
           <a
             href="/user/profile"
-            class="sidebar-profile-btn text-decoration-none"
+            class="sidebar-profile-link text-decoration-none text-white"
           >
             <div
-              class="bg-white text-primary rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
-              style="width: 35px; height: 35px"
+              class="profile-avatar bg-white text-primary rounded-circle me-2"
             >
-              <i class="bi bi-person-fill"></i>
+              <i class="bi bi-person-fill fs-5"></i>
             </div>
 
             <div class="text-truncate">
               <div class="fw-bold small text-truncate text-white">
                 <%= userData.fullname %>
               </div>
-              <div class="text-white-50" style="font-size: 11px">
+              <div class="profile-email text-white-50 text-truncate">
                 Lihat Profil
               </div>
             </div>
@@ -125,23 +122,22 @@
 
           <hr class="border-light border-opacity-25" />
 
-          <div>
+          <div class="pb-2">
             <a
               href="/user/profile"
-              class="sidebar-profile-btn text-decoration-none"
+              class="sidebar-profile-link text-decoration-none text-white"
             >
               <div
-                class="bg-white text-primary rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
-                style="width: 35px; height: 35px"
+                class="profile-avatar bg-white text-primary rounded-circle me-2"
               >
-                <i class="bi bi-person-fill"></i>
+                <i class="bi bi-person-fill fs-5"></i>
               </div>
 
               <div class="text-truncate">
                 <div class="fw-bold small text-truncate text-white">
                   <%= userData.fullname %>
                 </div>
-                <div class="text-white-50" style="font-size: 11px">
+                <div class="profile-email text-white-50 text-truncate">
                   Lihat Profil
                 </div>
               </div>
@@ -151,12 +147,10 @@
       </div>
 
       <!-- KONTEN UTAMA -->
-      <div
-        class="flex-grow-1 bg-light d-flex flex-column h-100 main-content-scroll"
-      >
+      <div class="main-content bg-light">
         <!-- TOPBAR -->
         <div
-          class="bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
+          class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
           <div class="d-flex align-items-center">
             <button
@@ -164,6 +158,7 @@
               type="button"
               data-bs-toggle="offcanvas"
               data-bs-target="#mobileSidebar"
+              aria-label="Buka menu"
             >
               <i class="bi bi-list fs-5"></i>
             </button>
@@ -189,7 +184,7 @@
           <!-- KARTU INFORMASI -->
           <div class="row g-3 mb-4">
             <!-- CARD BPM -->
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
               <div
                 class="card border-0 shadow-sm rounded-4 p-3 h-100 border-start border-primary border-4"
               >
@@ -206,7 +201,7 @@
                   </div>
 
                   <div
-                    class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle"
+                    class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle d-flex align-items-center justify-content-center"
                   >
                     <i class="bi bi-heart-pulse fs-3"></i>
                   </div>
@@ -215,9 +210,11 @@
             </div>
 
             <!-- CARD DEVICE -->
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
               <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="d-flex align-items-center justify-content-between">
+                <div
+                  class="d-flex flex-wrap align-items-center justify-content-between gap-2"
+                >
                   <div>
                     <span class="text-muted small fw-semibold text-uppercase">
                       Perangkat EKG
@@ -232,7 +229,7 @@
                     </span>
                   </div>
 
-                  <div>
+                  <div class="d-flex flex-wrap gap-2">
                     <a
                       id="connectBtn"
                       class="btn btn-primary btn-sm fw-semibold px-3 py-2 text-decoration-none"
@@ -253,8 +250,10 @@
           </div>
 
           <!-- KARTU GRAFIK -->
-          <div class="card border-0 shadow-sm rounded-4 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+            >
               <div>
                 <h5 class="fw-bold text-dark mb-1">Grafik Detak Jantung</h5>
 
@@ -268,7 +267,7 @@
               </span>
             </div>
 
-            <div style="position: relative; height: 320px; width: 100%">
+            <div class="chart-wrapper">
               <canvas id="ecgChart"></canvas>
             </div>
           </div>
@@ -304,8 +303,6 @@
         onSnapshot,
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-      // Firebase Configuration
-
       const firebaseConfig = {
         apiKey: "AIzaSyCJqGXZ4MTgm7ZqCKxN48M2jGt3BVniAAc",
         authDomain: "telehealthdb-5a379.firebaseapp.com",
@@ -316,20 +313,14 @@
         measurementId: "G-Z8NNZVS218",
       };
 
-      // Initialize Firebase
-
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
-
-      // HTML Elements
 
       const valueElement = document.getElementById("value");
       const statusElement = document.getElementById("firebaseStatus");
 
       const ctx = document.getElementById("ecgChart").getContext("2d");
-
-      // Chart.js Configuration
 
       const ecgChart = new Chart(ctx, {
         type: "line",
@@ -389,20 +380,14 @@
         },
       });
 
-      // Firebase Custom Token
-
       const firebaseToken = document.querySelector(
         'meta[name="firebase-token"]',
       ).content;
-
-      // Firebase Authentication
 
       try {
         const credential = await signInWithCustomToken(auth, firebaseToken);
 
         const patientId = credential.user.uid;
-
-        // Firestore Query
 
         const q = query(
           collection(db, "EspData"),
@@ -413,8 +398,6 @@
 
           limit(60),
         );
-
-        // Realtime Listener
 
         const unsubscribe = onSnapshot(
           q,
@@ -433,19 +416,13 @@
               return;
             }
 
-            // Get Latest Data
-
             const latestDoc = snapshot.docs[0];
             const latestData = latestDoc.data();
 
             valueElement.textContent = latestData.value;
 
-            // Update Status
-
             statusElement.textContent = "TERBARU";
             statusElement.className = "badge bg-success";
-
-            // Prepare Chart Data
 
             const sortedDocs = [...snapshot.docs].reverse();
 
@@ -468,8 +445,6 @@
               values.push(data.value);
             });
 
-            // Update Chart
-
             ecgChart.data.labels = labels;
 
             ecgChart.data.datasets[0].data = values;
@@ -481,8 +456,6 @@
             console.log("Chart updated:", values.length, "records");
           },
 
-          // Firestore Error
-
           (error) => {
             console.error("Firestore Listener Error:", error);
 
@@ -491,8 +464,6 @@
           },
         );
       } catch (error) {
-        // Authentication Error
-
         console.error("Firebase Authentication Error:", error);
 
         statusElement.textContent = "AUTH ERROR";

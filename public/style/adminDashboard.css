@@ -9,10 +9,11 @@
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background-color: #f8f9fa;
   color: #212529;
@@ -20,26 +21,41 @@ body {
 
 .main-container {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   width: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* ==========================================
-   SIDEBAR ADMIN
+   SIDEBAR ADMIN (TETAP SAAT SCROLL)
    ========================================== */
 .sidebar {
   width: 260px;
   min-width: 260px;
   height: 100vh;
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
+  background-color: #198754 !important;
+  color: #ffffff !important;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   z-index: 1000;
+}
+
+.sidebar-mobile {
+  width: 240px !important;
+  max-width: 75vw !important;
+}
+
+@media (min-width: 768px) {
+  .sidebar-mobile,
+  .sidebar-mobile.show,
+  .offcanvas-backdrop {
+    display: none !important;
+  }
 }
 
 .sidebar-divider {
@@ -51,7 +67,9 @@ body {
 
 .sidebar .nav-link,
 .sidebar-mobile .nav-link {
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  background-color: transparent !important;
+  border: none !important;
   transition: all 0.2s ease-in-out;
 }
 
@@ -61,10 +79,10 @@ body {
   color: #ffffff !important;
 }
 
-/* Perbaikan utama: Menu aktif jadi kotak putih dengan teks hijau */
 .sidebar .nav-link.active,
 .sidebar-mobile .nav-link.active {
   background-color: #ffffff !important;
+  border: none !important;
   color: #198754 !important;
   font-weight: bold;
 }
@@ -108,15 +126,15 @@ body {
 }
 
 /* ==========================================
-   KONTEN UTAMA & SCROLL MANDIRI
+   KONTEN UTAMA & RESPONSIF MOBILE
    ========================================== */
 .main-content {
   flex: 1;
   min-width: 0;
-  height: 100vh;
+  min-height: 100vh;
+  margin-left: 260px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
   overflow-x: hidden;
 }
 
@@ -145,6 +163,16 @@ body {
 }
 
 .main-content-scroll {
-  overflow-y: auto;
-  height: 100vh;
+  min-height: 100vh;
+}
+
+@media (max-width: 767.98px) {
+  .sidebar {
+    display: none !important;
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0 !important;
+  }
 }

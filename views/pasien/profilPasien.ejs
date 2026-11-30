@@ -16,13 +16,11 @@
     />
   </head>
   <body class="bg-light">
-    <div class="d-flex min-vh-100 overflow-hidden">
+    <div class="main-container">
       <!-- SIDEBAR DESKTOP -->
-      <div
-        class="sidebar d-none d-md-flex flex-column p-3 bg-primary text-white"
-      >
+      <div class="sidebar d-none d-md-flex flex-column p-3 text-white">
         <a
-          href="#"
+          href="/pasienDashboard"
           class="d-flex align-items-center mb-3 text-decoration-none text-white px-2"
         >
           <i class="bi bi-heart-pulse-fill fs-3 me-2"></i>
@@ -33,29 +31,36 @@
           <li class="nav-item mb-1">
             <a
               href="/pasienDashboard"
-              class="nav-link rounded-3 py-2 px-3 fw-semibold text-white"
+              class="nav-link rounded-3 py-2 px-3 fw-semibold"
             >
               <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i> Dashboard
             </a>
           </li>
+          <li class="nav-item mb-1">
+            <a
+              href="/pasienDashboard/riwayat"
+              class="nav-link rounded-3 py-2 px-3 fw-semibold"
+            >
+              <i class="bi bi-clock-history me-3 fs-5"></i> Riwayat
+            </a>
+          </li>
         </ul>
         <hr class="sidebar-divider" />
-        <div>
+        <div class="pb-2">
           <a
             href="/user/profile"
-            class="sidebar-profile-btn bg-white text-primary text-decoration-none"
+            class="sidebar-profile-link active text-decoration-none text-white"
           >
             <div
-              class="bg-primary text-white rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
-              style="width: 35px; height: 35px"
+              class="profile-avatar bg-white text-primary rounded-circle me-2"
             >
-              <i class="bi bi-person-fill"></i>
+              <i class="bi bi-person-fill fs-5"></i>
             </div>
             <div class="text-truncate">
-              <div class="fw-bold small text-truncate text-primary">
+              <div class="fw-bold small text-truncate text-white">
                 <%= userData.fullname %>
               </div>
-              <div class="text-primary opacity-75" style="font-size: 11px">
+              <div class="profile-email text-white-50 text-truncate">
                 Profil Saya
               </div>
             </div>
@@ -86,29 +91,36 @@
             <li class="nav-item mb-1">
               <a
                 href="/pasienDashboard"
-                class="nav-link rounded-3 py-2 px-3 fw-semibold text-white"
+                class="nav-link rounded-3 py-2 px-3 fw-semibold"
               >
                 <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i> Dashboard
               </a>
             </li>
+            <li class="nav-item mb-1">
+              <a
+                href="/pasienDashboard/riwayat"
+                class="nav-link rounded-3 py-2 px-3 fw-semibold"
+              >
+                <i class="bi bi-clock-history me-3 fs-5"></i> Riwayat
+              </a>
+            </li>
           </ul>
           <hr class="border-light border-opacity-25" />
-          <div>
+          <div class="pb-2">
             <a
               href="/user/profile"
-              class="sidebar-profile-btn bg-white text-primary text-decoration-none"
+              class="sidebar-profile-link active text-decoration-none text-white"
             >
               <div
-                class="bg-primary text-white rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
-                style="width: 35px; height: 35px"
+                class="profile-avatar bg-white text-primary rounded-circle me-2"
               >
-                <i class="bi bi-person-fill"></i>
+                <i class="bi bi-person-fill fs-5"></i>
               </div>
               <div class="text-truncate">
-                <div class="fw-bold small text-truncate text-primary">
+                <div class="fw-bold small text-truncate text-white">
                   <%= userData.fullname %>
                 </div>
-                <div class="text-primary opacity-75" style="font-size: 11px">
+                <div class="profile-email text-white-50 text-truncate">
                   Profil Saya
                 </div>
               </div>
@@ -118,12 +130,10 @@
       </div>
 
       <!-- KONTEN UTAMA -->
-      <div
-        class="flex-grow-1 bg-light d-flex flex-column h-100 main-content-scroll"
-      >
+      <div class="main-content bg-light">
         <!-- TOPBAR -->
         <div
-          class="bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
+          class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
           <div class="d-flex align-items-center">
             <button
@@ -131,6 +141,7 @@
               type="button"
               data-bs-toggle="offcanvas"
               data-bs-target="#mobileSidebar"
+              aria-label="Buka menu"
             >
               <i class="bi bi-list fs-5"></i>
             </button>

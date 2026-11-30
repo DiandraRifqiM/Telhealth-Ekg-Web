@@ -26,8 +26,8 @@
     %>
 
     <div class="main-container">
-      <!-- SIDEBAR -->
-      <div class="sidebar p-3 text-white">
+      <!-- SIDEBAR DESKTOP -->
+      <div class="sidebar d-none d-md-flex flex-column p-3 text-white">
         <a
           href="/dokterDashboard"
           class="d-flex align-items-center mb-3 text-decoration-none text-white px-2"
@@ -49,34 +49,95 @@
             <a
               href="/dokterDashboard/pasien"
               class="nav-link active rounded-3 py-2 px-3 fw-semibold"
+              aria-current="page"
             >
               <i class="bi bi-people-fill me-3 fs-5"></i> Daftar Pasien
             </a>
           </li>
         </ul>
         <hr class="sidebar-divider" />
-        <div>
+        <div class="pb-2">
           <a
             href="/dokterDashboard/profile"
-            class="sidebar-profile-btn"
+            class="sidebar-profile-link text-decoration-none text-white"
           >
             <div
-              class="profile-avatar bg-white text-primary me-2"
+              class="profile-avatar bg-white text-primary rounded-circle me-2"
             >
-              <i class="bi bi-person-fill"></i>
+              <i class="bi bi-person-fill fs-5"></i>
             </div>
             <div class="text-truncate">
               <div class="fw-bold small text-white text-truncate">
                 <%= locals.userData ? userData.fullname : 'Eko Wiranto' %>
               </div>
-              <div
-                class="text-white-50 text-truncate"
-                style="font-size: 11px"
-              >
+              <div class="profile-email text-white-50 text-truncate">
                 <%= locals.userData ? userData.role : 'Dokter 1' %>
               </div>
             </div>
           </a>
+        </div>
+      </div>
+
+      <!-- SIDEBAR MOBILE (OFFCANVAS) -->
+      <div
+        class="offcanvas offcanvas-start bg-primary text-white sidebar-mobile"
+        tabindex="-1"
+        id="mobileSidebar"
+      >
+        <div
+          class="offcanvas-header border-bottom border-light border-opacity-25 px-4 pt-4"
+        >
+          <h5 class="offcanvas-title fw-bold">
+            <i class="bi bi-heart-pulse-fill me-2"></i>
+            EKG Monitor
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="offcanvas"
+          ></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-3">
+          <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item mb-1">
+              <a
+                href="/dokterDashboard"
+                class="nav-link rounded-3 py-2 px-3 fw-semibold"
+              >
+                <i class="bi bi-bar-chart-line-fill me-3 fs-5"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item mb-1">
+              <a
+                href="/dokterDashboard/pasien"
+                class="nav-link active rounded-3 py-2 px-3 fw-semibold"
+                aria-current="page"
+              >
+                <i class="bi bi-people-fill me-3 fs-5"></i> Daftar Pasien
+              </a>
+            </li>
+          </ul>
+          <hr class="border-light border-opacity-25" />
+          <div class="pb-2">
+            <a
+              href="/dokterDashboard/profile"
+              class="sidebar-profile-link text-decoration-none text-white"
+            >
+              <div
+                class="profile-avatar bg-white text-primary rounded-circle me-2"
+              >
+                <i class="bi bi-person-fill fs-5"></i>
+              </div>
+              <div class="text-truncate">
+                <div class="fw-bold small text-white text-truncate">
+                  <%= locals.userData ? userData.fullname : 'Eko Wiranto' %>
+                </div>
+                <div class="profile-email text-white-50 text-truncate">
+                  <%= locals.userData ? userData.role : 'Dokter 1' %>
+                </div>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -85,7 +146,18 @@
         <div
           class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
-          <h4 class="fw-bold text-dark m-0 fs-5 fs-md-4">Riwayat Pasien</h4>
+          <div class="d-flex align-items-center">
+            <button
+              class="btn btn-outline-primary d-md-none me-3"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#mobileSidebar"
+              aria-label="Buka menu"
+            >
+              <i class="bi bi-list fs-5"></i>
+            </button>
+            <h4 class="fw-bold text-dark m-0 fs-5 fs-md-4">Riwayat Pasien</h4>
+          </div>
           <form action="/logout" method="POST" class="m-0">
             <button
               type="submit"

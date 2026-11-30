@@ -1,8 +1,12 @@
+/* ==========================================
+   PENGATURAN DASAR & KUNCI LAYOUT UTAMA
+   ========================================== */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+
 html,
 body {
   height: 100%;
@@ -13,98 +17,143 @@ body {
   background-color: #f8f9fa;
   color: #212529;
 }
+
 .main-container {
-  display: flex !important;
-  height: 100vh !important;
-  width: 100% !important;
-  overflow: hidden !important;
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  overflow-x: hidden;
 }
+
+/* ==========================================
+   SIDEBAR DOKTER
+   ========================================== */
 .sidebar {
-  width: 260px !important;
-  min-width: 260px !important;
-  height: 100vh !important;
+  width: 260px;
+  min-width: 260px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  left: 0;
   background-color: #0d6efd !important;
   color: #ffffff !important;
-  flex-shrink: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow-y: auto !important;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
   z-index: 1000;
-  position: relative;
 }
+
+.sidebar-mobile {
+  width: 260px !important;
+  max-width: 85vw;
+}
+
 .sidebar-divider {
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   margin: 0 0 0.75rem 0;
   opacity: 1;
 }
-.sidebar .nav-link {
-  color: rgba(255, 255, 255, 0.85) !important;
+
+.sidebar .nav-link,
+.sidebar-mobile .nav-link {
+  color: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   transition: all 0.2s ease-in-out;
 }
-.sidebar .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.15) !important;
+
+.sidebar .nav-link:hover,
+.sidebar-mobile .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.28);
   color: #ffffff !important;
 }
-.sidebar .nav-link.active {
+
+.sidebar .nav-link.active,
+.sidebar-mobile .nav-link.active {
   background-color: #ffffff !important;
+  border-color: #ffffff;
   color: #0d6efd !important;
   font-weight: bold;
 }
+
+/* ==========================================
+   TOMBOL PROFIL DI BAWAH SIDEBAR
+   ========================================== */
+.sidebar-profile-link,
 .sidebar-profile-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  width: 100%;
-  text-align: left;
-  border-radius: 12px;
-  padding: 8px 10px;
   display: flex;
   align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   text-decoration: none;
-  transition: background 0.2s ease;
-  margin-top: auto !important;
-  cursor: pointer !important;
-  position: relative;
-  z-index: 10;
+  transition: all 0.2s ease;
+  margin-top: auto;
+  background-color: rgba(255, 255, 255, 0.1);
 }
-.sidebar-profile-btn:hover,
-.sidebar-profile-btn.active {
+
+.sidebar-profile-link:hover,
+.sidebar-profile-btn:hover {
   background-color: rgba(255, 255, 255, 0.2) !important;
-  color: white !important;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff !important;
 }
+
+.sidebar-profile-link.active,
+.sidebar-profile-btn.active {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
 .profile-avatar {
   width: 40px;
   height: 40px;
   min-width: 40px;
   min-height: 40px;
   flex-shrink: 0;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
 }
+
+.profile-email {
+  font-size: 11px;
+}
+
+/* ==========================================
+   KONTEN UTAMA & RESPONSIF MOBILE
+   ========================================== */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.topbar {
+  flex-shrink: 0;
+}
+
 .profile-avatar-large {
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
+  min-width: 90px;
+  min-height: 90px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto;
 }
-.main-content {
-  flex: 1 !important;
-  min-width: 0 !important;
-  height: 100vh !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-}
-.topbar {
-  flex-shrink: 0;
-}
+
 .form-container {
   flex: 1;
   min-height: min-content;
@@ -114,23 +163,14 @@ body {
   padding-top: 1.5rem !important;
   padding-bottom: 3rem !important;
 }
-@media (max-width: 768px) {
-  html,
-  body {
-    overflow: auto;
-  }
-  .main-container {
-    flex-direction: column !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
+
+@media (max-width: 767.98px) {
   .sidebar {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
+    display: none !important;
   }
+
   .main-content {
-    height: auto !important;
-    overflow: visible !important;
+    width: 100%;
+    margin-left: 0 !important;
   }
 }
