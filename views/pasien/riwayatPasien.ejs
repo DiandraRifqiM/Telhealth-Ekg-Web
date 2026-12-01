@@ -210,20 +210,18 @@
 
               <!-- TABLE -->
               <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle">
                   <thead>
                     <tr>
-                      <th class="py-3">No.</th>
-                      <th class="py-3">BPM</th>
-                      <th class="py-3">Recorded At</th>
+                      <th>No</th>
+                      <th>Tanggal & Waktu</th>
+                      <th>Nilai BPM</th>
                     </tr>
                   </thead>
 
                   <tbody id="historyTableBody">
                     <tr>
-                      <td colspan="3" class="text-center text-muted py-4">
-                        Memuat data riwayat...
-                      </td>
+                      <td colspan="3" class="text-center">Memuat riwayat...</td>
                     </tr>
                   </tbody>
                 </table>
@@ -231,7 +229,7 @@
 
               <!-- PAGINATION -->
               <div
-                class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3"
+                class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-3"
               >
                 <small id="pageInfo" class="text-muted">
                   Memuat informasi halaman...
@@ -283,423 +281,209 @@
         query,
         where,
         orderBy,
-        limit,
-        startAfter,
         onSnapshot,
-        getCountFromServer,
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-      // ======================================
-      // FIREBASE CONFIGURATION
-      // ======================================
-
+      // PAKAI FIREBASE CONFIG YANG SAMA DENGAN USER DASHBOARD
       const firebaseConfig = {
         apiKey: "AIzaSyCJqGXZ4MTgm7ZqCKxN48M2jGt3BVniAAc",
-
         authDomain: "telehealthdb-5a379.firebaseapp.com",
-
         projectId: "telehealthdb-5a379",
-
         storageBucket: "telehealthdb-5a379.firebasestorage.app",
-
         messagingSenderId: "862766397287",
-
         appId: "1:862766397287:web:f70f411a8e9dad02ee21c2",
-
         measurementId: "G-Z8NNZVS218",
       };
 
       const app = initializeApp(firebaseConfig);
-
       const auth = getAuth(app);
-
       const db = getFirestore(app);
-
-      // ======================================
-      // DOM ELEMENTS
-      // ======================================
-
-      const tableBody = document.getElementById("historyTableBody");
-
-      const historyStatus = document.getElementById("historyStatus");
-
-      const pageInfo = document.getElementById("pageInfo");
-
-      const pageNumber = document.getElementById("pageNumber");
-
-      const prevButton = document.getElementById("prevPage");
-
-      const nextButton = document.getElementById("nextPage");
-
-      // ======================================
-      // PAGINATION VARIABLES
-      // ======================================
-
-      const PAGE_SIZE = 100;
-
-      let currentPage = 1;
-
-      let totalPages = 1;
-
-      let totalRecords = 0;
-
-      let baseQuery;
-
-      let unsubscribePage = null;
-
-      let unsubscribeLatest = null;
-
-      let currentDocs = [];
-
-      // Cursor untuk setiap halaman
-      const pageCursors = new Map();
-
-      pageCursors.set(1, null);
-
-      // ======================================
-      // RENDER TABLE
-      // ======================================
-
-      function renderTable(docs) {
-        tableBody.replaceChildren();
-
-        if (docs.length === 0) {
-          const row = document.createElement("tr");
-
-          const cell = document.createElement("td");
-
-          cell.colSpan = 3;
-
-          cell.className = "text-center text-muted py-4";
-
-          cell.textContent = "Belum ada riwayat data.";
-
-          row.appendChild(cell);
-
-          tableBody.appendChild(row);
-
-          return;
-        }
-
-        docs.forEach((document, index) => {
-          const data = document.data();
-
-          const row = document.createElement("tr");
-
-          const noCell = document.createElement("td");
-
-          const bpmCell = document.createElement("td");
-
-          const timeCell = document.createElement("td");
-
-          // NOMOR DATA
-
-          noCell.textContent = (currentPage - 1) * PAGE_SIZE + index + 1;
-
-          // BPM
-
-          bpmCell.textContent = `${data.value} BPM`;
-
-          bpmCell.className = "fw-semibold";
-
-          // RECORDED AT
-          // Mengambil Firestore Timestamp secara lengkap
-
-          if (data.recordedAt && typeof data.recordedAt.toDate === "function") {
-            const recordedAt = data.recordedAt.toDate();
-
-            timeCell.textContent = new Intl.DateTimeFormat("id-ID", {
-              day: "2-digit",
-
-              month: "long",
-
-              year: "numeric",
-
-              hour: "2-digit",
-
-              minute: "2-digit",
-
-              second: "2-digit",
-
-              timeZone: "Asia/Jakarta",
-            }).format(recordedAt);
-          } else {
-            timeCell.textContent = "Timestamp tidak tersedia";
-          }
-
-          row.appendChild(noCell);
-
-          row.appendChild(bpmCell);
-
-          row.appendChild(timeCell);
-
-          tableBody.appendChild(row);
-        });
-      }
-
-      // ======================================
-      // UPDATE PAGINATION UI
-      // ======================================
-
-      function updatePagination() {
-        prevButton.disabled = currentPage <= 1;
-
-        nextButton.disabled =
-          currentPage >= totalPages || !pageCursors.has(currentPage + 1);
-
-        pageNumber.textContent = `Halaman ${currentPage} dari ${totalPages}`;
-
-        const start =
-          totalRecords === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-
-        const end = Math.min(currentPage * PAGE_SIZE, totalRecords);
-
-        pageInfo.textContent = `Menampilkan ${start}–${end} dari ${totalRecords} data`;
-      }
-
-      // ======================================
-      // REFRESH TOTAL RECORDS
-      // ======================================
-
-      async function refreshTotalCount() {
-        try {
-          const countSnapshot = await getCountFromServer(baseQuery);
-
-          totalRecords = countSnapshot.data().count;
-
-          totalPages = Math.max(1, Math.ceil(totalRecords / PAGE_SIZE));
-
-          // Jika halaman aktif melebihi total halaman
-
-          if (currentPage > totalPages) {
-            loadPage(totalPages);
-
-            return;
-          }
-
-          updatePagination();
-        } catch (error) {
-          console.error("Count Error:", error);
-        }
-      }
-
-      // ======================================
-      // LOAD PAGE
-      // ======================================
-
-      function loadPage(page) {
-        if (page < 1 || page > totalPages) return;
-
-        if (!pageCursors.has(page)) return;
-
-        currentPage = page;
-
-        // Hentikan listener halaman sebelumnya
-
-        if (unsubscribePage) {
-          unsubscribePage();
-
-          unsubscribePage = null;
-        }
-
-        historyStatus.textContent = "CONNECTING";
-
-        historyStatus.className = "badge bg-secondary";
-
-        // FIRESTORE PAGINATION QUERY
-
-        const firebaseQuery =
-          pageCursors.get(page) === null
-            ? query(
-                baseQuery,
-
-                orderBy("recordedAt", "desc"),
-
-                limit(PAGE_SIZE)
-              )
-            : query(
-                baseQuery,
-
-                orderBy("recordedAt", "desc"),
-
-                startAfter(pageCursors.get(page)),
-
-                limit(PAGE_SIZE)
-              );
-
-        // REALTIME LISTENER
-
-        unsubscribePage = onSnapshot(
-          firebaseQuery,
-
-          (snapshot) => {
-            console.log(`Page ${currentPage}:`, snapshot.size, "documents");
-
-            currentDocs = snapshot.docs;
-
-            // Simpan cursor halaman berikutnya
-
-            // Hapus cursor halaman berikutnya yang sudah lama
-
-            for (const key of pageCursors.keys()) {
-              if (key > currentPage) {
-                pageCursors.delete(key);
-              }
-            }
-
-            if (snapshot.docs.length === PAGE_SIZE) {
-              const lastDocument = snapshot.docs[snapshot.docs.length - 1];
-
-              pageCursors.set(currentPage + 1, lastDocument);
-            }
-
-            // Render data
-
-            renderTable(snapshot.docs);
-
-            // Status realtime
-
-            historyStatus.textContent = "LIVE";
-
-            historyStatus.className = "badge bg-success";
-
-            updatePagination();
-
-            console.log("Table updated:", snapshot.size, "records");
-          },
-
-          (error) => {
-            console.error("Firestore Listener Error:", error);
-
-            historyStatus.textContent = "ERROR";
-
-            historyStatus.className = "badge bg-danger";
-
-            tableBody.innerHTML = `
-              <tr>
-                <td colspan="3" class="text-center text-danger py-4">
-                  Gagal mengambil data riwayat.
-                </td>
-              </tr>
-            `;
-          }
-        );
-      }
-
-      // ======================================
-      // PAGINATION BUTTONS
-      // ======================================
-
-      nextButton.addEventListener("click", () => {
-        const nextPage = currentPage + 1;
-
-        if (pageCursors.has(nextPage)) {
-          loadPage(nextPage);
-        }
-      });
-
-      prevButton.addEventListener("click", () => {
-        if (currentPage > 1) {
-          loadPage(currentPage - 1);
-        }
-      });
-
-      // ======================================
-      // FIREBASE AUTHENTICATION
-      // ======================================
 
       const firebaseToken = document.querySelector(
         'meta[name="firebase-token"]'
       ).content;
 
-      try {
-        const credential = await signInWithCustomToken(
-          auth,
+      const tableBody = document.getElementById("historyTableBody");
+      const pageInfo = document.getElementById("pageInfo");
+      const pageNumber = document.getElementById("pageNumber");
+      const prevButton = document.getElementById("prevPage");
+      const nextButton = document.getElementById("nextPage");
+      const historyStatus = document.getElementById("historyStatus");
 
-          firebaseToken
-        );
+      const recordsPerPage = 100;
 
-        const patientId = credential.user.uid;
+      let allRecords = [];
+      let currentPage = 1;
+      let unsubscribeHistory = null;
 
-        console.log("Authenticated Patient:", patientId);
+      // FORMAT TANGGAL DAN WAKTU
+      function formatDate(timestamp) {
+        if (!timestamp) return "-";
 
-        // ======================================
-        // BASE QUERY
-        // ======================================
+        const date = timestamp.toDate();
 
-        baseQuery = query(
-          collection(db, "EspData"),
-
-          where("patientId", "==", patientId)
-        );
-
-        // ======================================
-        // INITIAL COUNT
-        // ======================================
-
-        await refreshTotalCount();
-
-        // ======================================
-        // REALTIME LATEST DATA LISTENER
-        // ======================================
-
-        const latestQuery = query(
-          baseQuery,
-
-          orderBy("recordedAt", "desc"),
-
-          limit(1)
-        );
-
-        unsubscribeLatest = onSnapshot(
-          latestQuery,
-
-          (snapshot) => {
-            console.log("Latest data snapshot:", snapshot.size);
-
-            // Update jumlah data ketika ada
-            // data terbaru masuk ke Firestore
-
-            refreshTotalCount();
-          },
-
-          (error) => {
-            console.error("Latest Listener Error:", error);
-          }
-        );
-
-        // ======================================
-        // INITIAL PAGE
-        // ======================================
-
-        loadPage(1);
-      } catch (error) {
-        console.error("Firebase Authentication Error:", error);
-
-        historyStatus.textContent = "AUTH ERROR";
-
-        historyStatus.className = "badge bg-danger";
-
-        tableBody.innerHTML = `
-          <tr>
-            <td colspan="3" class="text-center text-danger py-4">
-              Gagal melakukan autentikasi Firebase.
-            </td>
-          </tr>
-        `;
+        return new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).format(date);
       }
 
-      // ======================================
-      // CLEANUP
-      // ======================================
+      // RENDER TABLE
+      function renderTable() {
+        tableBody.innerHTML = "";
 
-      window.addEventListener("beforeunload", () => {
-        if (unsubscribePage) {
-          unsubscribePage();
+        const totalRecords = allRecords.length;
+        const totalPages = Math.ceil(totalRecords / recordsPerPage);
+
+        if (totalRecords === 0) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+
+          cell.colSpan = 3;
+          cell.className = "text-center text-muted";
+          cell.textContent = "Belum ada riwayat pasien.";
+
+          row.appendChild(cell);
+          tableBody.appendChild(row);
+
+          pageInfo.textContent = "0 data";
+          pageNumber.textContent = "Halaman 0";
+
+          prevButton.disabled = true;
+          nextButton.disabled = true;
+
+          return;
         }
 
-        if (unsubscribeLatest) {
-          unsubscribeLatest();
+        if (currentPage > totalPages) {
+          currentPage = totalPages;
+        }
+
+        const startIndex = (currentPage - 1) * recordsPerPage;
+        const endIndex = startIndex + recordsPerPage;
+
+        const pageRecords = allRecords.slice(startIndex, endIndex);
+
+        pageRecords.forEach((record, index) => {
+          const row = document.createElement("tr");
+
+          const numberCell = document.createElement("td");
+          numberCell.textContent = startIndex + index + 1;
+
+          const dateCell = document.createElement("td");
+          dateCell.textContent = formatDate(record.recordedAt);
+
+          const valueCell = document.createElement("td");
+          valueCell.textContent = record.value ?? "-";
+
+          row.appendChild(numberCell);
+          row.appendChild(dateCell);
+          row.appendChild(valueCell);
+
+          tableBody.appendChild(row);
+        });
+
+        pageInfo.textContent = `Menampilkan ${startIndex + 1}-${Math.min(
+          endIndex,
+          totalRecords
+        )} dari ${totalRecords} data`;
+
+        pageNumber.textContent = `Halaman ${currentPage} dari ${totalPages}`;
+
+        prevButton.disabled = currentPage === 1;
+        nextButton.disabled = currentPage === totalPages;
+      }
+
+      // PAGINATION
+      prevButton.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+        }
+      });
+
+      nextButton.addEventListener("click", () => {
+        const totalPages = Math.ceil(allRecords.length / recordsPerPage);
+
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTable();
+        }
+      });
+
+      // FIREBASE REALTIME
+      async function loadHistory() {
+        try {
+          const credential = await signInWithCustomToken(auth, firebaseToken);
+
+          // UID PASIEN YANG SEDANG LOGIN
+          const patientId = credential.user.uid;
+
+          console.log("Patient ID:", patientId);
+
+          const q = query(
+            collection(db, "EspData"),
+            where("patientId", "==", patientId),
+            orderBy("recordedAt", "desc")
+          );
+
+          unsubscribeHistory = onSnapshot(
+            q,
+            (snapshot) => {
+              console.log("Total riwayat:", snapshot.size);
+
+              allRecords = snapshot.docs.map((doc) => ({
+                id: doc.id,
+                ...doc.data(),
+              }));
+
+              renderTable();
+
+              historyStatus.textContent = "LIVE";
+              historyStatus.className = "badge bg-success";
+            },
+            (error) => {
+              console.error("Firestore Error:", error);
+
+              historyStatus.textContent = "ERROR";
+              historyStatus.className = "badge bg-danger";
+
+              tableBody.innerHTML = `
+                <tr>
+                  <td colspan="3" class="text-center text-danger">
+                    Gagal mengambil data: ${error.message}
+                  </td>
+                </tr>
+              `;
+            }
+          );
+        } catch (error) {
+          console.error("Firebase Authentication Error:", error);
+
+          historyStatus.textContent = "AUTH ERROR";
+          historyStatus.className = "badge bg-danger";
+
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="3" class="text-center text-danger">
+                Gagal autentikasi Firebase.
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      loadHistory();
+
+      window.addEventListener("beforeunload", () => {
+        if (unsubscribeHistory) {
+          unsubscribeHistory();
         }
       });
     </script>

@@ -665,7 +665,6 @@ app.get(
   async (req, res) => {
     const userId = req.session.userId;
     const userData = await getUserData(userId);
-
     res.render("pasien/userDashboard", {
       title: "Dashboard Pasien",
       userData,
