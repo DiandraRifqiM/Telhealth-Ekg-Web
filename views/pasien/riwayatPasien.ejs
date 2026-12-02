@@ -281,6 +281,7 @@
         query,
         where,
         orderBy,
+        limit,
         onSnapshot,
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
@@ -310,7 +311,9 @@
       const nextButton = document.getElementById("nextPage");
       const historyStatus = document.getElementById("historyStatus");
 
-      const recordsPerPage = 100;
+      // MAKSIMAL 250 DATA DARI FIRESTORE
+      // 50 DATA PER HALAMAN = MAKSIMAL 5 HALAMAN
+      const recordsPerPage = 50;
 
       let allRecords = [];
       let currentPage = 1;
@@ -427,10 +430,12 @@
 
           console.log("Patient ID:", patientId);
 
+          // QUERY FIRESTORE: AMBIL 250 DATA TERBARU
           const q = query(
             collection(db, "EspData"),
             where("patientId", "==", patientId),
-            orderBy("recordedAt", "desc")
+            orderBy("recordedAt", "desc"),
+            limit(250)
           );
 
           unsubscribeHistory = onSnapshot(
@@ -445,7 +450,7 @@
 
               renderTable();
 
-              historyStatus.textContent = "LIVE";
+              historyStatus.textContent = "TERBARU";
               historyStatus.className = "badge bg-success";
             },
             (error) => {
@@ -481,6 +486,7 @@
 
       loadHistory();
 
+      // CLEANUP LISTENER
       window.addEventListener("beforeunload", () => {
         if (unsubscribeHistory) {
           unsubscribeHistory();

@@ -62,7 +62,6 @@ app.use(
     }),
     name: "sid",
     secret: process.env.SESSION_SECRET,
-    secret: "secret",
     resave: false,
     saveUninitialized: false,
   })
