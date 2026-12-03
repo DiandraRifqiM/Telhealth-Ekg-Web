@@ -304,7 +304,7 @@ const getPasienListbyId = async (ids = []) => {
       ids.map((id) => db.collection("users").doc(id).get())
     );
 
-    const getPasien = snapshot
+    const getPatient = snapshot
       .filter((doc) => doc.exists)
       .map((doc) => {
         const data = doc.data();
@@ -321,12 +321,31 @@ const getPasienListbyId = async (ids = []) => {
         };
       });
 
-    return getPasien;
+    const patientCount = getPatient.length;
+    return { getPatient, patientCount };
   } catch (error) {
     console.log("Fetch error!", error);
   }
 };
 
+const tenLatestUsers = async () => {
+  try {
+    const snapshot = await db.collection("users").limit(10).get();
+    const tenLatest = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        userId: doc.id,
+        fullname: data.fullname,
+        username: data.username,
+        role: data.role,
+      };
+    });
+
+    return tenLatest;
+  } catch (error) {
+    console.log("Fetch error!", error);
+  }
+};
 module.exports = {
   addUser,
   validateUser,
@@ -341,4 +360,5 @@ module.exports = {
   updateUser,
   delUser,
   getPasienListbyId,
+  tenLatestUsers,
 };

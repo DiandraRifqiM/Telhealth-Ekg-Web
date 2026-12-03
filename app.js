@@ -25,6 +25,7 @@ const {
   updateUser,
   delUser,
   getPasienListbyId,
+  tenLatestUsers,
 } = require("./services/userService");
 
 // patient
@@ -181,12 +182,14 @@ app.get("/adminDashboard", isAuth, authRole("admin"), async (req, res) => {
   const { pasienCount } = await getPasienList();
   const { adminCount } = await getAdminList();
   const { dokterCount } = await getDokterList();
+  const latestUsers = await tenLatestUsers();
   res.render("admin/adminDashboard", {
     title: "Dashboard Admin",
     userData,
     pasienCount,
     adminCount,
     dokterCount,
+    latestUsers,
     activeTab: "dashboard",
   });
 });
@@ -552,11 +555,12 @@ app.get("/dokterDashboard", isAuth, authRole("dokter"), async (req, res) => {
   const userId = req.session.userId;
   const userData = await getUserData(userId);
   const patientId = await getPatienId(userId);
-  const getPatient = await getPasienListbyId(patientId);
+  const { getPatient, patientCount } = await getPasienListbyId(patientId);
   res.render("dokter/dokterDashboard", {
     title: "Dashboard Dokter",
     userData,
     getPatient,
+    patientCount,
   });
 });
 
@@ -570,7 +574,7 @@ app.get(
     const userId = req.session.userId;
     const userData = await getUserData(userId);
     const patientId = await getPatienId(userId);
-    const getPatient = await getPasienListbyId(patientId);
+    const { getPatient } = await getPasienListbyId(patientId);
     res.render("dokter/dokterPasien", {
       title: "Daftar Pasien",
       userData,

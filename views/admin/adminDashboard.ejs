@@ -15,25 +15,6 @@
     />
   </head>
   <body class="bg-light">
-    <%
-      const allUsersList =
-        typeof allUsers !== 'undefined' && Array.isArray(allUsers) && allUsers.length > 0
-          ? allUsers
-          : typeof users !== 'undefined' && Array.isArray(users) && users.length > 0
-          ? users
-          : [
-              { fullname: 'Diandra Rifqi Marabekti', username: 'Diandra123', role: 'pasien' },
-              { fullname: 'Kemal Palevi', username: 'Kemal123', role: 'pasien' },
-              { fullname: 'Pasien 3', username: 'pasien3', role: 'pasien' },
-              { fullname: 'Pasien 4', username: 'pasien4', role: 'pasien' },
-              { fullname: 'Eko Wiranto', username: 'dokter1', role: 'dokter' },
-              { fullname: 'Dokter 2', username: 'dokter2', role: 'dokter' },
-              { fullname: 'Alfito Harika Wijaya', username: 'carmell', role: 'admin' },
-              { fullname: 'Admin 2', username: 'admin2', role: 'admin' },
-              { fullname: 'Admin 3', username: 'admin3', role: 'admin' }
-            ];
-    %>
-
     <div class="d-flex min-vh-100 overflow-x-hidden">
       <!-- // SIDEBAR DESKTOP -->
       <div
@@ -192,7 +173,9 @@
       </div>
 
       <!-- // KONTEN UTAMA -->
-      <div class="main-content flex-grow-1 bg-light d-flex flex-column min-vh-100">
+      <div
+        class="main-content flex-grow-1 bg-light d-flex flex-column min-vh-100"
+      >
         <div
           class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
@@ -281,9 +264,11 @@
                 <div
                   class="d-flex justify-content-between align-items-center mb-3"
                 >
-                  <h5 class="fw-bold text-dark m-0">Semua Pengguna (All Role)</h5>
+                  <h5 class="fw-bold text-dark m-0">
+                    Semua Pengguna (All Role)
+                  </h5>
                   <span class="badge bg-light text-dark border fw-semibold">
-                    <%= allUsersList.length %> User
+                    <%= latestUsers.length %> User
                   </span>
                 </div>
                 <div class="table-responsive">
@@ -297,23 +282,20 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <% allUsersList.forEach((u, idx) => { %>
-                      <%
-                        const roleLower = String(u.role || '').toLowerCase();
-                        const badgeClass =
-                          roleLower === 'admin'
-                            ? 'bg-dark text-white'
-                            : roleLower === 'dokter'
-                            ? 'bg-success text-white'
-                            : 'bg-primary text-white';
-                      %>
+                      <% latestUsers.forEach((user, no) => { %> <% const
+                      roleLower = String(user.role || '').toLowerCase(); const
+                      badgeClass = roleLower === 'admin' ? 'bg-dark text-white'
+                      : roleLower === 'dokter' ? 'bg-success text-white' :
+                      'bg-primary text-white'; %>
                       <tr>
-                        <td><%= idx + 1 %></td>
-                        <td class="fw-semibold"><%= u.fullname || '-' %></td>
-                        <td><%= u.username || '-' %></td>
+                        <td><%= no+=1 %></td>
+                        <td class="fw-semibold"><%= user.fullname || '-' %></td>
+                        <td><%= user.username || '-' %></td>
                         <td>
-                          <span class="badge <%= badgeClass %> px-2 py-1 text-capitalize">
-                            <%= u.role || 'user' %>
+                          <span
+                            class="badge <%= badgeClass %> px-2 py-1 text-capitalize"
+                          >
+                            <%= user.role || 'user' %>
                           </span>
                         </td>
                       </tr>
@@ -347,18 +329,37 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-      const pasienCount = Number("<%= typeof pasienCount !== 'undefined' ? pasienCount : 0 %>") || 0;
-      const dokterCount = Number("<%= typeof dokterCount !== 'undefined' ? dokterCount : 0 %>") || 0;
-      const adminCount = Number("<%= typeof adminCount !== 'undefined' ? adminCount : 0 %>") || 0;
+      const pasienCount =
+        Number("<%= typeof pasienCount !== 'undefined' ? pasienCount : 0 %>") ||
+        0;
 
-      const donutCtx = document.getElementById("roleDonutChart").getContext("2d");
+      const dokterCount =
+        Number("<%= typeof dokterCount !== 'undefined' ? dokterCount : 0 %>") ||
+        0;
+
+      const adminCount =
+        Number("<%= typeof adminCount !== 'undefined' ? adminCount : 0 %>") ||
+        0;
+
+      // Hitung total seluruh pengguna
+      const totalUser = pasienCount + dokterCount + adminCount;
+
+      // Konversi menjadi persentase
+      const pasienPersen = totalUser > 0 ? (pasienCount / totalUser) * 100 : 0;
+      const dokterPersen = totalUser > 0 ? (dokterCount / totalUser) * 100 : 0;
+      const adminPersen = totalUser > 0 ? (adminCount / totalUser) * 100 : 0;
+
+      const donutCtx = document
+        .getElementById("roleDonutChart")
+        .getContext("2d");
+
       new Chart(donutCtx, {
         type: "doughnut",
         data: {
           labels: ["Pasien", "Dokter", "Admin"],
           datasets: [
             {
-              data: [pasienCount, dokterCount, adminCount],
+              data: [pasienPersen, dokterPersen, adminPersen],
               backgroundColor: ["#0d6efd", "#198754", "#212529"],
               borderColor: "#ffffff",
               borderWidth: 2,
@@ -372,6 +373,13 @@
           plugins: {
             legend: {
               position: "bottom",
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return `${context.label}: ${context.parsed.toFixed(1)}%`;
+                },
+              },
             },
           },
         },
