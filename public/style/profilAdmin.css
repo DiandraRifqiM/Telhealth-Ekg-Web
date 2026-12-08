@@ -1,12 +1,19 @@
 /* ==========================================
    PENGATURAN DASAR & KUNCI LAYOUT UTAMA
    ========================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Mengunci agar halaman tidak scroll dobel */
+  overflow-x: hidden;
+  overflow-y: auto;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background-color: #f8f9fa;
   color: #212529;
@@ -14,24 +21,41 @@ body {
 
 .main-container {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   width: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* ==========================================
-   SIDEBAR ADMIN
+   SIDEBAR ADMIN (TETAP SAAT SCROLL)
    ========================================== */
 .sidebar {
   width: 260px;
   min-width: 260px;
   height: 100vh;
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
+  background-color: #198754 !important;
+  color: #ffffff !important;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   z-index: 1000;
+}
+
+.sidebar-mobile {
+  width: 240px !important;
+  max-width: 75vw !important;
+}
+
+@media (min-width: 768px) {
+  .sidebar-mobile,
+  .sidebar-mobile.show,
+  .offcanvas-backdrop {
+    display: none !important;
+  }
 }
 
 .sidebar-divider {
@@ -41,6 +65,28 @@ body {
   opacity: 1;
 }
 
+.sidebar .nav-link,
+.sidebar-mobile .nav-link {
+  color: rgba(255, 255, 255, 0.88) !important;
+  background-color: transparent !important;
+  border: none !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.sidebar .nav-link:hover,
+.sidebar-mobile .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+.sidebar .nav-link.active,
+.sidebar-mobile .nav-link.active {
+  background-color: #ffffff !important;
+  border: none !important;
+  color: #198754 !important;
+  font-weight: bold;
+}
+
 /* ==========================================
    TOMBOL PROFIL DI BAWAH SIDEBAR
    ========================================== */
@@ -48,16 +94,19 @@ body {
 .sidebar-profile-btn {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   text-decoration: none;
   transition: all 0.2s ease;
+  margin-top: auto;
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 .sidebar-profile-link:hover,
 .sidebar-profile-btn:hover {
-  background-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
 }
 
 .profile-avatar {
@@ -77,15 +126,15 @@ body {
 }
 
 /* ==========================================
-   KONTEN UTAMA & SCROLL MANDIRI
+   KONTEN UTAMA & RESPONSIF MOBILE
    ========================================== */
 .main-content {
   flex: 1;
   min-width: 0;
-  height: 100vh;
+  min-height: 100vh;
+  margin-left: 260px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
   overflow-x: hidden;
 }
 
@@ -114,6 +163,16 @@ body {
 }
 
 .main-content-scroll {
-  overflow-y: auto;
-  height: 100vh;
+  min-height: 100vh;
+}
+
+@media (max-width: 767.98px) {
+  .sidebar {
+    display: none !important;
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0 !important;
+  }
 }

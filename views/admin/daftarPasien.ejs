@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Daftar Pasien - Telehealth EKG</title>
+    <!-- CSS utama dashboard serta Bootstrap & ikon -->
     <link rel="stylesheet" href="/style/adminDashboard.css" />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
@@ -15,9 +16,9 @@
     />
   </head>
   <body class="bg-light">
-    <div class="d-flex min-vh-100 overflow-hidden">
-      <!-- // SIDEBAR DESKTOP -->
-      <div
+    <div class="d-flex min-vh-100 overflow-x-hidden">
+      <!-- SIDEBAR DESKTOP -->
+      <aside
         class="sidebar d-none d-md-flex flex-column p-3 bg-success text-white"
       >
         <a
@@ -67,6 +68,7 @@
           </li>
         </ul>
         <hr class="sidebar-divider" />
+        <!-- Profil admin aktif di bawah sidebar -->
         <div>
           <a href="/adminDashboard/profile" class="sidebar-profile-link">
             <div
@@ -84,9 +86,9 @@
             </div>
           </a>
         </div>
-      </div>
+      </aside>
 
-      <!-- // SIDEBAR MOBILE -->
+      <!-- SIDEBAR MOBILE (OFFCANVAS) -->
       <div
         class="offcanvas offcanvas-start bg-success text-white sidebar-mobile"
         tabindex="-1"
@@ -167,9 +169,10 @@
         </div>
       </div>
 
-      <!-- // KONTEN UTAMA -->
-      <div class="flex-grow-1 bg-light d-flex flex-column h-100 overflow-auto">
-        <div
+      <!-- KONTEN UTAMA -->
+      <main class="main-content flex-grow-1 bg-light d-flex flex-column min-vh-100">
+        <!-- Topbar judul halaman & tombol logout -->
+        <header
           class="bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
           <div class="d-flex align-items-center">
@@ -193,40 +196,35 @@
               </button>
             </form>
           </div>
-        </div>
+        </header>
 
-        <div class="p-3 p-md-4 flex-grow-1">
+        <section class="p-3 p-md-4 flex-grow-1">
           <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4">
-            <!-- // Input Search Bar di atas tabel -->
+            <!-- Form pencarian pasien berdasarkan query ?search= -->
             <div class="row mb-3">
               <div class="col-12 col-md-5">
-                <div class="input-group">
-                  <form
-                    action="/adminDashboard/pasien"
-                    method="get"
-                    class="flex-grow-1"
-                  >
-                    <div class="input-group">
-                      <button
-                        type="submit"
-                        class="input-group-text bg-light text-muted border-end-0"
-                      >
-                        <i class="bi bi-search"></i>
-                      </button>
+                <form action="/adminDashboard/pasien" method="get">
+                  <div class="input-group">
+                    <button
+                      type="submit"
+                      class="input-group-text bg-light text-muted border-end-0"
+                    >
+                      <i class="bi bi-search"></i>
+                    </button>
 
-                      <input
-                        name="search"
-                        type="text"
-                        class="form-control border-start-0"
-                        placeholder="Cari nama atau username pasien..."
-                        value="<%= search || '' %>"
-                      />
-                    </div>
-                  </form>
-                </div>
+                    <input
+                      name="search"
+                      type="text"
+                      class="form-control border-start-0"
+                      placeholder="Cari nama atau username pasien..."
+                      value="<%= search || '' %>"
+                    />
+                  </div>
+                </form>
               </div>
             </div>
 
+            <!-- Tabel data pasien & aksi detail/hapus -->
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -238,49 +236,51 @@
                     <th class="py-3 text-center">Aksi</th>
                   </tr>
                 </thead>
-                <% if (getPasienData.length === 0) { %>
-                <tr>
-                  <td colspan="5" class="text-center">
-                    Pasien tidak ditemukan.
-                  </td>
-                </tr>
-                <% } else { %> <% getPasienData.forEach((pasien, num) => { %>
                 <tbody>
+                  <% if (!Array.isArray(getPasienData) || getPasienData.length === 0) { %>
                   <tr>
-                    <th><%= num+=1 %></th>
-                    <td class="fw-semibold"><%= pasien.username %></td>
-                    <td><%= pasien.fullname %></td>
-                    <td><%= pasien.role %></td>
-                    <td class="text-center">
-                      <a
-                        href="/adminDashboard/user/<%= pasien.userId %>"
-                        class="btn btn-sm btn-info text-white me-1 text-decoration-none"
-                        >Detail</a
-                      >
-                      <form
-                        action="/user?_method=DELETE&redirect=/adminDashboard/pasien"
-                        method="post"
-                        class="d-inline"
-                        onsubmit="return confirm('Yakin ingin menghapus pengguna ini ?')"
-                      >
-                        <input
-                          type="hidden"
-                          name="user_id"
-                          value="<%= pasien.userId%>"
-                        />
-                        <button class="btn btn-sm btn-danger" type="submit">
-                          Hapus
-                        </button>
-                      </form>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                      Pasien tidak ditemukan.
                     </td>
                   </tr>
+                  <% } else { %>
+                    <% getPasienData.forEach((pasien, num) => { %>
+                    <tr>
+                      <th><%= num + 1 %></th>
+                      <td class="fw-semibold"><%= pasien.username %></td>
+                      <td><%= pasien.fullname %></td>
+                      <td><%= pasien.role %></td>
+                      <td class="text-center">
+                        <a
+                          href="/adminDashboard/user/<%= pasien.userId %>"
+                          class="btn btn-sm btn-info text-white me-1 text-decoration-none"
+                          >Detail</a
+                        >
+                        <form
+                          action="/user?_method=DELETE&redirect=/adminDashboard/pasien"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Yakin ingin menghapus pengguna ini ?')"
+                        >
+                          <input
+                            type="hidden"
+                            name="user_id"
+                            value="<%= pasien.userId %>"
+                          />
+                          <button class="btn btn-sm btn-danger" type="submit">
+                            Hapus
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+                  <% } %>
                 </tbody>
-                <% }) %> <% } %>
               </table>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>

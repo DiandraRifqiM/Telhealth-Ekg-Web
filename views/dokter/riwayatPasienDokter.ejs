@@ -4,28 +4,28 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    <!-- Token Firebase & ID pasien target untuk membaca riwayat Firestore -->
     <meta name="firebase-token" content="<%= firebaseToken %>" />
     <meta name="patient-id" content="<%= patientId %>" />
 
     <title>Riwayat Pasien</title>
 
+    <!-- Bootstrap, ikon, dan CSS khusus riwayat pasien dokter -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
     />
-
     <link rel="stylesheet" href="/style/riwayatPasienDokter.css" />
   </head>
 
   <body class="bg-light">
     <div class="main-container">
       <!-- SIDEBAR DESKTOP -->
-      <div class="sidebar d-none d-md-flex flex-column p-3 text-white">
+      <aside class="sidebar d-none d-md-flex flex-column p-3 text-white">
         <a
           href="/dokterDashboard"
           class="d-flex align-items-center mb-3 text-decoration-none text-white px-2"
@@ -50,8 +50,7 @@
           <li class="nav-item mb-1">
             <a
               href="/dokterDashboard/pasien"
-              class="nav-link active rounded-3 py-2 px-3 fw-semibold"
-              aria-current="page"
+              class="nav-link rounded-3 py-2 px-3 fw-semibold"
             >
               <i class="bi bi-people-fill me-3 fs-5"></i>
               Daftar Pasien
@@ -59,9 +58,11 @@
           </li>
         </ul>
 
+        <!-- Garis pembatas tipis di atas kotak profil bawah -->
         <hr class="sidebar-divider" />
 
-        <div class="pb-2">
+        <!-- Profil dokter aktif di bagian bawah sidebar -->
+        <div>
           <a
             href="/dokterDashboard/profile"
             class="sidebar-profile-link text-decoration-none text-white"
@@ -74,18 +75,18 @@
 
             <div class="text-truncate">
               <div class="fw-bold small text-white text-truncate">
-                <%= locals.userData ? userData.fullname : 'Eko Wiranto' %>
+                <%= userData ? userData.fullname : 'Dokter' %>
               </div>
 
               <div class="profile-email text-white-50 text-truncate">
-                <%= locals.userData ? userData.role : 'Dokter 1' %>
+                <%= userData ? userData.username : '' %>
               </div>
             </div>
           </a>
         </div>
-      </div>
+      </aside>
 
-      <!-- SIDEBAR MOBILE -->
+      <!-- SIDEBAR MOBILE (OFFCANVAS) -->
       <div
         class="offcanvas offcanvas-start bg-primary text-white sidebar-mobile"
         tabindex="-1"
@@ -121,8 +122,7 @@
             <li class="nav-item mb-1">
               <a
                 href="/dokterDashboard/pasien"
-                class="nav-link active rounded-3 py-2 px-3 fw-semibold"
-                aria-current="page"
+                class="nav-link rounded-3 py-2 px-3 fw-semibold"
               >
                 <i class="bi bi-people-fill me-3 fs-5"></i>
                 Daftar Pasien
@@ -130,9 +130,9 @@
             </li>
           </ul>
 
-          <hr class="border-light border-opacity-25" />
+          <hr class="sidebar-divider" />
 
-          <div class="pb-2">
+          <div>
             <a
               href="/dokterDashboard/profile"
               class="sidebar-profile-link text-decoration-none text-white"
@@ -145,11 +145,11 @@
 
               <div class="text-truncate">
                 <div class="fw-bold small text-white text-truncate">
-                  <%= locals.userData ? userData.fullname : 'Eko Wiranto' %>
+                  <%= userData ? userData.fullname : 'Dokter' %>
                 </div>
 
                 <div class="profile-email text-white-50 text-truncate">
-                  <%= locals.userData ? userData.role : 'Dokter 1' %>
+                  <%= userData ? userData.username : '' %>
                 </div>
               </div>
             </a>
@@ -158,9 +158,9 @@
       </div>
 
       <!-- KONTEN UTAMA -->
-      <div class="main-content bg-light">
-        <!-- TOPBAR -->
-        <div
+      <main class="main-content bg-light">
+        <!-- Topbar judul halaman & tombol logout -->
+        <header
           class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
           <div class="d-flex align-items-center">
@@ -186,11 +186,11 @@
               Logout
             </button>
           </form>
-        </div>
+        </header>
 
-        <!-- ISI KONTEN -->
-        <div class="form-container p-3 p-md-4">
-          <!-- TOMBOL KEMBALI -->
+        <!-- Area utama riwayat detak jantung pasien -->
+        <section class="form-container p-3 p-md-4">
+          <!-- Navigasi kembali ke daftar pasien -->
           <div class="mb-3 w-100" style="max-width: 1100px">
             <a
               href="/dokterDashboard/pasien"
@@ -203,7 +203,7 @@
 
           <div class="w-100" style="max-width: 1100px">
             <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white">
-              <!-- HEADER TABLE -->
+              <!-- Judul bagian riwayat & badge status koneksi Firestore -->
               <div
                 class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
               >
@@ -220,7 +220,7 @@
                 </span>
               </div>
 
-              <!-- IDENTITAS PASIEN -->
+              <!-- Identitas pasien yang riwayatnya ditampilkan -->
               <div class="bg-light rounded-3 p-3 mb-3">
                 <div class="small text-muted mb-1">
                   Pasien yang sedang dipantau
@@ -231,7 +231,7 @@
                 <div class="text-muted small"><%= patientData.username %></div>
               </div>
 
-              <!-- TABLE -->
+              <!-- Tabel histori rekaman BPM dan waktu perekaman -->
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                   <thead>
@@ -252,7 +252,7 @@
                 </table>
               </div>
 
-              <!-- PAGINATION -->
+              <!-- Kontrol paginasi klien (50 baris per halaman, maksimal 250 data) -->
               <div
                 class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3"
               >
@@ -284,23 +284,19 @@
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
 
-    <!-- BOOTSTRAP -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- FIREBASE REALTIME -->
-
+    <!-- Autentikasi Firebase, listener riwayat Firestore, dan paginasi tabel -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-
       import {
         getAuth,
         signInWithCustomToken,
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-
       import {
         getFirestore,
         collection,
@@ -333,13 +329,13 @@
       const nextButton = document.getElementById("nextPage");
 
       const firebaseToken = document.querySelector(
-        'meta[name="firebase-token"]'
+        'meta[name="firebase-token"]',
       )?.content;
-
       const patientId = document.querySelector(
-        'meta[name="patient-id"]'
+        'meta[name="patient-id"]',
       )?.content;
 
+      // Batasi maksimal 250 rekaman terbaru dan pecah menjadi 50 baris per halaman
       const recordsPerPage = 50;
       const maxRecords = 250;
 
@@ -347,6 +343,7 @@
       let currentPage = 1;
       let unsubscribeHistory = null;
 
+      // Format timestamp Firestore ke zona waktu Asia/Jakarta (WIB)
       function formatDate(timestamp) {
         if (!timestamp) return "-";
 
@@ -364,6 +361,7 @@
         }).format(date);
       }
 
+      // Render baris tabel sesuai halaman aktif dan perbarui informasi paginasi
       function renderTable() {
         tableBody.innerHTML = "";
 
@@ -396,7 +394,6 @@
 
         const startIndex = (currentPage - 1) * recordsPerPage;
         const endIndex = startIndex + recordsPerPage;
-
         const pageRecords = allRecords.slice(startIndex, endIndex);
 
         pageRecords.forEach((record, index) => {
@@ -421,7 +418,7 @@
 
         pageInfo.textContent = `Menampilkan ${startIndex + 1}-${Math.min(
           endIndex,
-          totalRecords
+          totalRecords,
         )} dari ${totalRecords} data`;
 
         pageNumber.textContent = `Halaman ${currentPage} dari ${totalPages}`;
@@ -430,6 +427,7 @@
         nextButton.disabled = currentPage === totalPages;
       }
 
+      // Autentikasi ke Firebase lalu pasang listener real-time untuk histori pasien
       function loadHistory() {
         try {
           if (!firebaseToken || !patientId) {
@@ -437,22 +435,17 @@
           }
 
           signInWithCustomToken(auth, firebaseToken)
-            .then((credential) => {
-              console.log("Authenticated Doctor:", credential.user.uid);
-              console.log("Monitoring Patient:", patientId);
-
+            .then(() => {
               const q = query(
                 collection(db, "EspData"),
                 where("patientId", "==", patientId),
                 orderBy("recordedAt", "desc"),
-                limit(maxRecords)
+                limit(maxRecords),
               );
 
               unsubscribeHistory = onSnapshot(
                 q,
                 (snapshot) => {
-                  console.log("Total riwayat pasien:", snapshot.size);
-
                   allRecords = snapshot.docs.map((doc) => ({
                     id: doc.id,
                     ...doc.data(),
@@ -470,13 +463,13 @@
                   historyStatus.className = "badge bg-danger";
 
                   tableBody.innerHTML = `
-                <tr>
-                  <td colspan="3" class="text-center text-danger py-4">
-                    Gagal mengambil data: ${error.message}
-                  </td>
-                </tr>
-              `;
-                }
+                    <tr>
+                      <td colspan="3" class="text-center text-danger py-4">
+                        Gagal mengambil data: ${error.message}
+                      </td>
+                    </tr>
+                  `;
+                },
               );
             })
             .catch((error) => {
@@ -486,12 +479,12 @@
               historyStatus.className = "badge bg-danger";
 
               tableBody.innerHTML = `
-            <tr>
-              <td colspan="3" class="text-center text-danger py-4">
-                Gagal melakukan autentikasi Firebase.
-              </td>
-            </tr>
-          `;
+                <tr>
+                  <td colspan="3" class="text-center text-danger py-4">
+                    Gagal melakukan autentikasi Firebase.
+                  </td>
+                </tr>
+              `;
             });
         } catch (error) {
           console.error("History Error:", error);
@@ -519,6 +512,7 @@
 
       loadHistory();
 
+      // Bersihkan listener Firestore saat meninggalkan halaman
       window.addEventListener("beforeunload", () => {
         if (unsubscribeHistory) {
           unsubscribeHistory();

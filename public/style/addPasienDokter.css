@@ -1,12 +1,11 @@
-/* ==========================================
-   CSS KHUSUS HALAMAN TAMBAH PASIEN KE DOKTER
-   ========================================== */
+/* CSS tambah pasien ke dokter (admin) - custom dropdown pencarian */
 
-/* Styling Custom Searchable Dropdown */
+/* Pembungkus input & list hasil cari */
 .custom-search-dropdown {
   position: relative;
 }
 
+/* Kotak list hasil pencarian yang muncul di bawah input */
 .dropdown-list-box {
   position: absolute;
   top: 100%;
@@ -24,6 +23,7 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* Tiap item pilihan di dropdown */
 .dropdown-item-custom {
   padding: 10px 14px;
   cursor: pointer;
@@ -31,11 +31,13 @@
   border-bottom: 1px solid #f1f1f1;
 }
 
+/* Hover hijau tema admin */
 .dropdown-item-custom:hover {
   background-color: #f8f9fa;
   color: #198754;
 }
 
+/* Teks kalau hasil cari kosong */
 .no-result {
   padding: 10px 14px;
   color: #6c757d;

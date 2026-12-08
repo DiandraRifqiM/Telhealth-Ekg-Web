@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><%= title %></title>
-    <!-- CSS Utama Dashboard & CSS Spesifik Halaman Ini -->
+    <!-- CSS utama dashboard dan CSS khusus form tambah pasien ke dokter -->
     <link rel="stylesheet" href="/style/adminDashboard.css" />
     <link rel="stylesheet" href="/style/addPasienDokter.css" />
     <link
@@ -19,7 +19,7 @@
   <body class="bg-light">
     <div class="d-flex min-vh-100 overflow-hidden">
       <!-- SIDEBAR DESKTOP -->
-      <div
+      <aside
         class="sidebar d-none d-md-flex flex-column p-3 bg-success text-white"
       >
         <a
@@ -90,7 +90,7 @@
             </div>
           </a>
         </div>
-      </div>
+      </aside>
 
       <!-- SIDEBAR MOBILE (OFFCANVAS) -->
       <div
@@ -175,8 +175,9 @@
       </div>
 
       <!-- KONTEN UTAMA -->
-      <div class="flex-grow-1 bg-light d-flex flex-column h-100 overflow-auto">
-        <div
+      <main class="flex-grow-1 bg-light d-flex flex-column h-100 overflow-auto">
+        <!-- Topbar -->
+        <header
           class="bg-white border-bottom px-3 px-md-4 py-3 d-flex justify-content-between align-items-center shadow-sm"
         >
           <div class="d-flex align-items-center">
@@ -202,16 +203,16 @@
               </button>
             </form>
           </div>
-        </div>
+        </header>
 
-        <div
+        <!-- Area Form Penugasan Pasien -->
+        <section
           class="p-3 p-md-4 flex-grow-1 d-flex flex-column align-items-center form-container-scroll"
         >
           <div
             class="card border-0 shadow-sm rounded-4 p-4 w-100 mb-4"
             style="max-width: 600px"
           >
-            <!-- Tombol Kembali -->
             <div class="mb-3">
               <a
                 href="/adminDashboard/dokter"
@@ -228,7 +229,7 @@
               </p>
             </div>
 
-            <!-- Informasi Dokter Tujuan -->
+            <!-- Info dokter tujuan -->
             <div
               class="alert alert-success d-flex align-items-center mb-4 py-2 px-3 small"
             >
@@ -242,54 +243,57 @@
               </div>
             </div>
 
-            <!-- Form Submit Add Pasien -->
+            <!-- Form submit penugasan pasien -->
             <form
+              id="assignPatientForm"
               action="/adminDashboard/dokter/add-pasien"
               method="POST"
               onsubmit="return confirm('Yakin ?')"
             >
-              <!-- Dokter Id -->
               <input
                 type="hidden"
                 name="dokterId"
                 value="<%= targetDokter.id %>"
               />
-              <!-- Custom Searchable Dropdown Pasien -->
+
+              <!-- Input pencarian + dropdown daftar pasien -->
               <div class="mb-4">
-                <label for="patientSearch" class="form-label fw-semibold small"
+                <label for="patientSearchInput" class="form-label fw-semibold small"
                   >Pilih Pasien</label
                 >
 
                 <div class="custom-search-dropdown">
                   <input
                     type="text"
-                    id="patientSearch"
+                    id="patientSearchInput"
                     class="form-control"
                     placeholder="Cari nama atau username pasien..."
                     autocomplete="off"
                     required
                   />
 
+                  <!-- Menyimpan userId pasien terpilih untuk dikirim ke server -->
                   <input
                     type="hidden"
-                    id="pasien_id"
+                    id="selectedPatientId"
                     name="pasienId"
                     required
                   />
 
-                  <div id="patientDropdownList" class="dropdown-list-box">
-                    <% if (getPasienData && getPasienData.length > 0) { %> <%
-                    getPasienData.forEach(pasien => { %>
-                    <div
-                      class="dropdown-item-custom"
-                      data-id="<%= pasien.userId %>"
-                      data-value="<%= pasien.userId %>"
-                      data-text="<%= pasien.fullname %> (<%= pasien.username %>)"
-                    >
-                      <strong><%= pasien.fullname %></strong> (<%=
-                      pasien.username %>)
-                    </div>
-                    <% }) %> <% } else { %>
+                  <div id="patientDropdownMenu" class="dropdown-list-box">
+                    <% if (getPasienData && getPasienData.length > 0) { %>
+                      <% getPasienData.forEach(pasien => { %>
+                      <div
+                        class="dropdown-item-custom"
+                        data-id="<%= pasien.userId %>"
+                        data-value="<%= pasien.userId %>"
+                        data-text="<%= pasien.fullname %> (<%= pasien.username %>)"
+                      >
+                        <strong><%= pasien.fullname %></strong> (<%=
+                        pasien.username %>)
+                      </div>
+                      <% }) %>
+                    <% } else { %>
                     <div class="no-result">Tidak ada pasien tersedia</div>
                     <% } %>
                   </div>
@@ -312,84 +316,83 @@
               </div>
             </form>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
 
-    // Script Interaksi Searchable Dropdown
+    <!-- Logika filter pencarian & pemilihan pasien pada dropdown -->
     <script>
-      const searchInput = document.getElementById("patientSearch");
-      const hiddenInput = document.getElementById("pasien_id");
-      const dropdownList = document.getElementById("patientDropdownList");
-      const items = dropdownList.querySelectorAll(".dropdown-item-custom");
-      const form = hiddenInput.closest("form");
+      const patientSearchInput = document.getElementById("patientSearchInput");
+      const selectedPatientId = document.getElementById("selectedPatientId");
+      const patientDropdownMenu = document.getElementById("patientDropdownMenu");
+      const patientOptions = patientDropdownMenu.querySelectorAll(
+        ".dropdown-item-custom"
+      );
+      const assignPatientForm = document.getElementById("assignPatientForm");
 
-      const noResultMsg =
-        dropdownList.querySelector(".no-result") || createNoResultElement();
+      const emptySearchItem =
+        patientDropdownMenu.querySelector(".no-result") ||
+        createEmptySearchItem();
 
-      function createNoResultElement() {
+      function createEmptySearchItem() {
         const div = document.createElement("div");
         div.className = "no-result";
         div.innerText = "Pasien tidak ditemukan";
         div.style.display = "none";
-        dropdownList.appendChild(div);
+        patientDropdownMenu.appendChild(div);
         return div;
       }
 
-      searchInput.addEventListener("focus", () => {
-        dropdownList.style.display = "block";
+      // Tampilkan daftar pasien saat input difokuskan
+      patientSearchInput.addEventListener("focus", () => {
+        patientDropdownMenu.style.display = "block";
       });
 
-      searchInput.addEventListener("input", () => {
-        const keyword = searchInput.value.toLowerCase();
+      // Filter item dropdown berdasarkan keyword nama/username
+      patientSearchInput.addEventListener("input", () => {
+        const keyword = patientSearchInput.value.toLowerCase();
         let matchCount = 0;
 
-        // Reset pasien yang sebelumnya dipilih
-        hiddenInput.value = "";
+        // Kosongkan ID terpilih sampai user klik salah satu opsi yang cocok
+        selectedPatientId.value = "";
+        patientDropdownMenu.style.display = "block";
 
-        dropdownList.style.display = "block";
-
-        items.forEach((item) => {
-          const text = item.getAttribute("data-text").toLowerCase();
-
-          if (text.includes(keyword)) {
-            item.style.display = "block";
-            matchCount++;
-          } else {
-            item.style.display = "none";
-          }
+        patientOptions.forEach((option) => {
+          const labelText = option.getAttribute("data-text").toLowerCase();
+          const isMatch = labelText.includes(keyword);
+          option.style.display = isMatch ? "block" : "none";
+          if (isMatch) matchCount++;
         });
 
-        noResultMsg.style.display = matchCount === 0 ? "block" : "none";
+        emptySearchItem.style.display = matchCount === 0 ? "block" : "none";
       });
 
-      items.forEach((item) => {
-        item.addEventListener("click", () => {
-          const id = item.getAttribute("data-id");
-          const text = item.getAttribute("data-text");
-
-          searchInput.value = text;
-          hiddenInput.value = id;
-
-          dropdownList.style.display = "none";
+      // Isi teks input dan hidden input pasienId saat opsi diklik
+      patientOptions.forEach((option) => {
+        option.addEventListener("click", () => {
+          selectedPatientId.value = option.getAttribute("data-id");
+          patientSearchInput.value = option.getAttribute("data-text");
+          patientDropdownMenu.style.display = "none";
         });
       });
 
-      // Pastikan pasien sudah dipilih sebelum submit
-      form.addEventListener("submit", (e) => {
-        if (!hiddenInput.value) {
-          e.preventDefault();
+      // Cegah submit jika belum memilih pasien dari daftar
+      assignPatientForm.addEventListener("submit", (event) => {
+        if (!selectedPatientId.value) {
+          event.preventDefault();
           alert("Silakan pilih pasien terlebih dahulu!");
-          searchInput.focus();
+          patientSearchInput.focus();
         }
       });
 
-      document.addEventListener("click", (e) => {
-        if (
-          !searchInput.contains(e.target) &&
-          !dropdownList.contains(e.target)
-        ) {
-          dropdownList.style.display = "none";
+      // Tutup dropdown saat klik di luar area input & daftar
+      document.addEventListener("click", (event) => {
+        const clickedInsideDropdown =
+          patientSearchInput.contains(event.target) ||
+          patientDropdownMenu.contains(event.target);
+
+        if (!clickedInsideDropdown) {
+          patientDropdownMenu.style.display = "none";
         }
       });
     </script>
