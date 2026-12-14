@@ -13,7 +13,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
     />
-    <link rel="stylesheet" href="/style/listPasienDokter.css" />
+    <link rel="stylesheet" href="/style/admin/listPasienDokter.css" />
   </head>
   <body class="bg-light">
     <%
@@ -92,7 +92,7 @@
               <div class="fw-bold small text-white text-truncate">
                 <%= locals.userData ? userData.fullname : 'Admin' %>
               </div>
-              <div class="profile-email text-white-50 text-truncate">
+              <div class="profile-email text-white-50 small text-truncate">
                 <%= locals.userData ? userData.username : 'admin' %>
               </div>
             </div>
@@ -172,7 +172,7 @@
                 <div class="fw-bold small text-white text-truncate">
                   <%= locals.userData ? userData.fullname : 'Admin' %>
                 </div>
-                <div class="profile-email text-white-50 text-truncate">
+                <div class="profile-email text-white-50 small text-truncate">
                   <%= locals.userData ? userData.username : 'admin' %>
                 </div>
               </div>

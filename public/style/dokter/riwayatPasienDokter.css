@@ -18,6 +18,7 @@ body {
   color: #212529;
 }
 
+/* Wadah utama flex penuh layar dengan scroll dikontrol per area */
 .main-container {
   display: flex;
   height: 100vh;
@@ -57,25 +58,31 @@ body {
   opacity: 1;
 }
 
+/* Tab navigasi atas polos tanpa kotak/shadow */
 .sidebar .nav-link,
 .sidebar-mobile .nav-link {
-  color: rgba(255, 255, 255, 0.9) !important;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  transition: all 0.2s ease-in-out;
+  color: rgba(255, 255, 255, 0.88) !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition:
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out;
 }
 
 .sidebar .nav-link:hover,
 .sidebar-mobile .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.18) !important;
-  border-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #ffffff !important;
 }
 
 .sidebar .nav-link.active,
 .sidebar-mobile .nav-link.active {
   background-color: #ffffff !important;
-  border-color: #ffffff;
+  border: none !important;
+  box-shadow: none !important;
   color: #0d6efd !important;
   font-weight: bold;
 }
@@ -91,7 +98,10 @@ body {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
   margin-top: auto;
   background-color: rgba(255, 255, 255, 0.1);
 }
@@ -126,7 +136,7 @@ body {
 }
 
 /* ==========================================
-   KONTEN UTAMA & RESPONSIF MOBILE
+   KONTEN UTAMA & RESPONSIF
    ========================================== */
 .main-content {
   flex: 1;

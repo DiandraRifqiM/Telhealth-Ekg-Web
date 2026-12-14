@@ -179,27 +179,6 @@ body {
 }
 
 /* =========================
-   Responsif Tablet
-========================= */
-
-@media (max-width: 992px) {
-  .sidebar {
-    width: 220px;
-    min-width: 220px;
-    padding: 1rem !important;
-  }
-
-  .main-content {
-    padding: 1.5rem !important;
-  }
-
-  .form-row-custom {
-    grid-template-columns: 200px minmax(0, 1fr);
-    column-gap: 18px;
-  }
-}
-
-/* =========================
    Responsif Mobile
 ========================= */
 
